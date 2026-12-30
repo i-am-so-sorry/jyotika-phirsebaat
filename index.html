@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fcebf6" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dil Se Sorry — A Special 3D Note</title>
+  <meta name="description" content="A heartfelt interactive 3D note made with care." />
+  <meta property="og:title" content="Dil Se Sorry 🌸" />
+  <meta property="og:description" content="Ek chhota sa dil se note aapke liye..." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/bouquet.jpg" />
+  <link rel="preload" as="image" href="assets/bouquet.jpg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="antigrav-on light-mode">
+  <div id="privacyCurtain" aria-hidden="true"></div>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob a1"></div>
+    <div class="aurora-blob a2"></div>
+    <div class="aurora-blob a3"></div>
+  </div>
+
+  <div class="cuteness-modal" id="cutenessWarnModal" hidden role="dialog" aria-modal="true" aria-labelledby="cutenessWarnTitle">
+    <div class="cuteness-card">
+      <div class="cuteness-badge">⚠️ Warning Sign</div>
+      <div class="cuteness-icon">⚠️💖</div>
+      <h3 class="cuteness-title" id="cutenessWarnTitle">Over-Cuteness Detected on Next Page!</h3>
+      <p class="cuteness-msg">Caution: Extreme cuteness ahead 🌸 Take a breath, keep smiling, and watch closely.</p>
+      <div class="cuteness-wait">⏳ Please wait till the very end — don't skip! ✨</div>
+      <div class="cuteness-actions">
+        <button class="holo-btn" id="cutenessProceedBtn" type="button">I'm Ready, Open It 💕</button>
+        <button class="cuteness-stay" id="cutenessStayBtn" type="button">← Wait a second</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ascii-stage" id="asciiStage" hidden>
+    <canvas id="asciiPortraitCanvas" aria-label="Animated glowing I am sorry Jyotika portrait"></canvas>
+    <div class="photo-shield" aria-hidden="true"></div>
+  </div>
+  <div class="ny-stage" id="nyStage" hidden>
+    <canvas id="nyCanvas" aria-label="Happy New Year 2027 fireworks and glowing portrait"></canvas>
+    <div class="photo-shield" aria-hidden="true"></div>
+  </div>
+  <canvas id="space3dCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal 3D Glass Top Bar -->
+  <header class="top-bar">
+    <div class="top-group">
+      <button class="pill-btn invisible" id="backBtn" type="button" aria-label="Previous page">← Back</button>
+    </div>
+    <div class="top-group">
+      <button class="pill-btn icon-pill" id="muteBtn" type="button" aria-label="Mute or unmute sound" title="Toggle sound">🔊</button>
+      <button class="pill-btn theme-pill" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <main class="stage">
+    <!-- Page 1: 3D Bouquet Hero + Funny Dodging No Button -->
+    <section class="screen active" id="screen-1">
+      <div class="flower-scene" aria-hidden="true"><span>🌸</span><span>✿</span><span>🌼</span><span>🌸</span><span>✿</span><span>🌷</span></div>
+      <div class="hero-orbit-stage lev-wrap levitate">
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="orbit-ring ring-2" aria-hidden="true"></div>
+        <div class="bouquet-hero float-3d">
+          <img id="heroBouquetImg" draggable="false" decoding="async" src="assets/bouquet.jpg" alt="A glowing sorry bouquet">
+        </div>
+      </div>
+      <div class="eyebrow">A Special Note For You</div>
+      <h1 class="holo-title">Hey... <span class="em">🥺</span></h1>
+      <p class="subtitle">
+        Mujhe pata hai aap thodi naraz hain... par please ek baar meri baat sun lijiyega?
+      </p>
+      <div class="dodge-msg" id="dodgeMsg1" aria-live="polite"></div>
+      <div class="dodge-arena" id="dodgeArena1">
+        <button class="holo-btn" id="yesStartBtn" type="button">Theek hai, bolo 🌸</button>
+        <button class="ghost-btn dodger-btn" id="noStartBtn" type="button">Nahi, gussa hoon 😤</button>
+      </div>
+    </section>
+
+    <!-- Page 2: 3D Frosted Breath-Glass Wipe-Off Card -->
+    <section class="screen" id="screen-2">
+      <div class="eyebrow">Chapter 01 · Clear The Mist</div>
+      <h2 class="holo-title">Thoda dhundhla sa lag raha hai</h2>
+      <p class="subtitle">Glass par ungli pher kar dhundh hataiyega</p>
+
+      <div class="mist-wrap float-3d" id="mistWrap">
+        <div class="mist-secret">
+          <p>"Aapki har narazgi mujhe manzoor hai... main aapko manane ya khud ko sahi batane nahi aaya, bas jo dhundh hamare beech aa gayi thi, uske paar ki sachai rakhne aaya hoon."</p>
+          <span>— No arguments, just honesty</span>
+        </div>
+        <canvas id="mistCanvas" aria-label="Wipe away the frosted glass mist"></canvas>
+      </div>
+
+      <div class="mist-meter" id="mistMeter" aria-hidden="true">
+        <div class="mist-meter-bar"><div class="mist-meter-fill" id="mistMeterFill"></div></div>
+        <span id="mistMeterTxt">0% clear</span>
+      </div>
+
+      <button class="ghost-btn" id="revealMistBtn" type="button">Reveal it ✨</button>
+      <button class="holo-btn" id="toPage3Btn" type="button" style="display:none;margin-top:10px;">Aage padhein →</button>
+    </section>
+
+    <!-- Page 3: 3D Sealed Envelope -> Luxury Glass Stationery Letter -->
+    <section class="screen" id="screen-3">
+      <div class="envelope-stage" id="envelopeStage">
+        <div class="eyebrow">Chapter 02 · A New Beginning</div>
+        <h2 class="holo-title" style="font-size:clamp(26px,5.6vw,38px);margin-bottom:20px;">Ek chhota sa khat <span class="em">💌</span></h2>
+        <div class="envelope-card float-3d levitate" id="envelopeCard" role="button" tabindex="0" aria-label="Open the sealed letter">
+          <div class="envelope-pocket" aria-hidden="true"></div>
+          <div class="envelope-flap" aria-hidden="true">
+            <svg viewBox="0 0 380 134" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.68)"/>
+                  <stop offset="100%" stop-color="rgba(244,114,182,0.34)"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,2 Q0,0 12,0 L368,0 Q380,0 380,2 L190,126 Z" fill="url(#flapGrad)" stroke="rgba(244,114,182,0.45)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <button class="wax-seal" id="openEnvelopeBtn" type="button" aria-label="Tap heart seal to open letter"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff7fb" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+          <div class="envelope-caption">For Jyotika<small>Tap the seal to open ✨</small></div>
+        </div>
+      </div>
+
+      <div class="dashed-letter float-3d new-beginning letter-locked" id="letterCard">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div class="eyebrow">Chapter 02 · A New Beginning</div>
+          <h2 class="holo-title" style="font-size:clamp(26px,5.8vw,34px);">Is naye Saal Se....</h2>
+        </div>
+        <p style="color:var(--pink);font-family:var(--font-serif);font-style:italic;font-size:17px;">Dil se,</p>
+        <p>Jo kuch bhi hamare beech bigda, uski poori galti main khud par leta hoon—bina kisi safai, bina kisi bahane ke. Shayad main hi cheezon ko sahi se sambhaal nahi paaya, aur uski wajah se aapko takleef hui. Meri har galti ke liye dil se maafi maangta hoon, aur vaada karta hoon ki jo bhi baat aapko khatakti ho, main khud ko poori tarah sudhaar lunga.</p>
+        <p>Aaj naya saal hai, aur aapse bas ek hi chhoti si guzarish hai—kya hum is naye saal ki shuruat saath kar sakte hain? Purani saari galtiyan aur kadwahat beete hue saal mein hi chhod dete hain. Hum dono mehnat karna jaante hain, hamari field bhi ek hai aur sapne bhi—agar saath milkar apni 11th ko mazboot karein aur 12th mein poori jaan laga dein, toh JEE ka yeh safar hum dono ke liye sach mein kamaal ka ho sakta hai.</p>
+        <p>Beeta hua waqt main badal nahi sakta, par aane wale kal ko aapke saath khoobsurat zaroor banana chahta hoon—kyunki itna sab hone ke baad bhi, meri zindagi ki sabse favorite insaan aaj bhi aap hi hain.</p>
+        <p>Chaliye, is naye saal mein phir se ek naya khwaab bunte hain,<br>Jo baatein adhoori reh gayi thin, unhe phir se sunte hain.<br>Is baar na koi ego, na koi doori, na baat bigadne ka darr—<br>Is baar bas sukoon se, is naye saal ki shuruat saath karte hain. 🌸</p>
+        <div style="text-align:center;margin-top:22px;position:relative;z-index:2;">
+          <button class="holo-btn" id="toPage4Btn" type="button">Meri awaaz bhi sunna... →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 4: Personal Voice Note Card -->
+    <section class="screen" id="screen-4">
+      <div class="voice-note-card float-3d">
+        <div class="eyebrow">Chapter 03 · Apology Audio</div>
+        <div class="voice-icon" aria-hidden="true">🎙️</div>
+        <h2 class="holo-title">A small apology<br><span class="em">for you</span></h2>
+        <div class="voice-player" id="voicePlayer">
+          <div class="vinyl-wrap">
+            <div class="vinyl-ring" aria-hidden="true"></div>
+            <img id="voiceBouquetImg" draggable="false" class="voice-bouquet" src="assets/bouquet.jpg" alt="Sorry bouquet">
+          </div>
+          <div class="voice-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="voice-controls">
+            <div class="voice-buttons">
+              <button type="button" id="voiceBack" aria-label="Back 10 seconds" disabled>↶ 10</button>
+              <button type="button" id="voicePlay" aria-label="Play recording" disabled>▶</button>
+              <button type="button" id="voiceForward" aria-label="Forward 10 seconds" disabled>10 ↷</button>
+            </div>
+            <input id="voiceSeek" type="range" min="0" max="1" value="0" step="0.1" aria-label="Seek recording" disabled>
+            <div class="voice-times"><span id="voiceElapsed">0:00</span><span id="voiceDuration">0:00</span></div>
+          </div>
+          <audio id="voiceAudio" preload="metadata"></audio>
+        </div>
+        <button class="holo-btn" id="toPromisesBtn" type="button">Mere vaade →</button>
+      </div>
+    </section>
+
+    <!-- Page 5: Tap-to-Reveal 4 Apology Cards -->
+    <section class="screen" id="screen-5">
+      <div class="eyebrow">Chapter 04 · Four Promises</div>
+      <h2 class="holo-title">Chaar sachchi baatein</h2>
+      <p class="subtitle" id="cardCountTxt">Har card par tap kariyega (0 / 4 padha)</p>
+
+      <div class="cards-stack" id="revealCardsStack"></div>
+
+      <button class="holo-btn" id="toPage5Btn" type="button" style="display:none;">Aage dekhein →</button>
+    </section>
+
+    <!-- Page 6: Favorite Person 3D Pedestal Grid -->
+    <section class="screen" id="screen-6">
+      <div class="eyebrow">Chapter 05 · Favorite Person</div>
+      <h2 class="holo-title">Why you're so special <span class="em">🌸</span></h2>
+      <p class="subtitle">Kuch khaas baatein jo aapko sabse alag banati hain</p>
+
+      <div class="fav-grid">
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:0s;">🌸</div>
+          <h4>Unmatched Grace</h4>
+          <p>Aapki simplicity aur natural smile aapko alag banati hai.</p>
+        </div>
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:0.4s;">🏆</div>
+          <h4>City Topper</h4>
+          <p>Shehar ki topper hokar bhi itni shaant aur down-to-earth—aapki mehnat sach mein inspire karti hai.</p>
+        </div>
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:0.8s;">✨</div>
+          <h4>Same Mindset &amp; Dream</h4>
+          <p>Ek jaisi soch, ek hi goal aur wahi dream college—aapke saath aage badhne ka alag hi junoon milta hai.</p>
+        </div>
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:1.2s;">💫</div>
+          <h4>Same Roots &amp; Values</h4>
+          <p>Ek hi background aur ek jaise sanskar—isliye aapse har baat itni natural aur apni si lagti hai.</p>
+        </div>
+      </div>
+
+      <button class="holo-btn" id="toPage6Btn" type="button">Ek zaroori sawal... 🥺</button>
+    </section>
+
+    <!-- Page 7: Three Personal Portraits (Lazy-Loaded + One-Time View + 60 FPS ASCII Reveal) -->
+    <section class="screen" id="screen-7">
+      <div class="eyebrow">Chapter 06 · From My Heart</div>
+      <h2 class="holo-title">A Little Something For You <span class="em">🌸</span></h2>
+      <p class="subtitle">Aapki ye teen tasveerein mujhe bahut achhi lagti hain, isliye socha inhe ek chhoti si jagah doon. Bas ek simple appreciation, bina kisi awkwardness ke.</p>
+      <div class="lazy-badge" id="p7Loading">Loading something special... ✨</div>
+      <div class="portrait-grid">
+        <div class="portrait-slot">
+          <figure class="portrait float-3d"><div class="portrait-image"><div class="protected-photo" role="img" aria-label="Her warm smile" data-portrait-idx="0"></div><div class="photo-shield" aria-hidden="true"></div></div><figcaption>Your smile</figcaption></figure>
+        </div>
+        <div class="portrait-slot">
+          <figure class="portrait float-3d"><div class="portrait-image"><div class="protected-photo" role="img" aria-label="Her beautiful eyes" data-portrait-idx="1"></div><div class="photo-shield" aria-hidden="true"></div></div><figcaption>Your beautiful eyes</figcaption></figure>
+        </div>
+        <div class="portrait-slot">
+          <figure class="portrait float-3d"><div class="portrait-image"><div class="protected-photo" role="img" aria-label="Simply her" data-portrait-idx="2"></div><div class="photo-shield" aria-hidden="true"></div></div><figcaption>Simply you</figcaption></figure>
+        </div>
+      </div>
+      <div class="portraits-locked-note" id="portraitsLockedNote">Yeh khoobsurat yaadein sirf ek baar dekhne ke liye thin — hamesha dil mein rahengi 🌸</div>
+      <button class="holo-btn" id="toQuestionBtn" type="button" hidden style="display:none">Happy New Year 2027 ✨</button>
+    </section>
+
+    <!-- Page 8: Happy New Year 2027 Cinematic Fireworks Finale (Lazy-Loaded) -->
+    <section class="screen" id="screen-8" aria-label="Happy New Year 2027"></section>
+
+    <!-- Page 9: Upgraded 3D-Shaded Plush Pleading Puppy inside Glass Snowglobe -->
+    <section class="screen" id="screen-9">
+      <div class="lev-wrap levitate">
+        <div class="kawaii-stage float-3d" aria-label="Cute pleading puppy eyes animation">
+          <svg viewBox="0 0 200 200" width="168" height="168" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="pupFur" cx="38%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="68%" stop-color="#fff1f7"/>
+                <stop offset="100%" stop-color="#f3d8ea"/>
+              </radialGradient>
+              <radialGradient id="earPink" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fce7f3"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </radialGradient>
+              <radialGradient id="eyeGloss" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#6b3d54"/>
+                <stop offset="100%" stop-color="#2c1624"/>
+              </radialGradient>
+              <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#f9a8d4" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="182" rx="44" ry="8" fill="#8b5a6e" opacity="0.14"/>
+            <g class="k-body">
+              <g class="k-ears">
+                <circle cx="60" cy="70" r="19" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+                <circle cx="60" cy="70" r="10.5" fill="url(#earPink)"/>
+                <circle cx="140" cy="70" r="19" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+                <circle cx="140" cy="70" r="10.5" fill="url(#earPink)"/>
+              </g>
+              <ellipse cx="100" cy="158" rx="35" ry="23" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+              <ellipse cx="75" cy="171" rx="10" ry="7" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="2.5"/>
+              <ellipse cx="125" cy="171" rx="10" ry="7" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="2.5"/>
+              <ellipse cx="100" cy="112" rx="53" ry="45" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+              <g class="k-eye">
+                <circle cx="78" cy="109" r="11.5" fill="url(#eyeGloss)"/>
+                <circle cx="74" cy="104.5" r="4.2" fill="#ffffff"/>
+                <circle cx="82.5" cy="113.5" r="2.1" fill="#fbcfe8"/>
+                <circle cx="122" cy="109" r="11.5" fill="url(#eyeGloss)"/>
+                <circle cx="118" cy="104.5" r="4.2" fill="#ffffff"/>
+                <circle cx="126.5" cy="113.5" r="2.1" fill="#fbcfe8"/>
+              </g>
+              <circle class="k-tear" cx="70" cy="121" r="3.4" fill="#67e8f9"/>
+              <circle class="k-tear" cx="130" cy="121" r="3.4" fill="#67e8f9" style="animation-delay:0.55s;"/>
+              <ellipse cx="61" cy="124" rx="12" ry="7.5" fill="url(#blushGrad)"/>
+              <ellipse cx="139" cy="124" rx="12" ry="7.5" fill="url(#blushGrad)"/>
+              <ellipse cx="100" cy="120" rx="4.5" ry="3.2" fill="#8b5a6e"/>
+              <path d="M93 128 Q100 122 107 128" fill="none" stroke="#8b5a6e" stroke-width="3" stroke-linecap="round"/>
+              <g transform="translate(100 150) scale(0.72)">
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f9a8d4" transform="rotate(0)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f472b6" transform="rotate(72)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f9a8d4" transform="rotate(144)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f472b6" transform="rotate(216)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f9a8d4" transform="rotate(288)"/>
+                <circle r="4.2" fill="#fde047"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="eyebrow">The Big Question</div>
+      <h2 class="holo-title">Kya aap mujhe maaf karengi? <span class="em">🥺</span></h2>
+      <p class="subtitle">Please udaas mat rahiye...</p>
+      <div class="dodge-msg" id="dodgeMsg2" aria-live="polite"></div>
+      <div class="dodge-arena" id="dodgeArena2">
+        <button class="holo-btn" id="forgiveYesBtn" type="button">Haan, maaf kiya 🌸</button>
+        <button class="ghost-btn dodger-btn" id="forgiveNoBtn" type="button">Nahi 😤</button>
+      </div>
+    </section>
+
+    <!-- Page 10: Upgraded 3D-Shaded Happy Dancing Panda inside Glass Snowglobe -->
+    <section class="screen" id="screen-10">
+      <div class="lev-wrap levitate">
+        <div class="kawaii-stage float-3d" aria-label="Cute happy dancing panda animation">
+          <svg viewBox="0 0 200 200" width="168" height="168" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="pandaEar" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#6b4459"/>
+                <stop offset="100%" stop-color="#2e1928"/>
+              </radialGradient>
+              <radialGradient id="pandaFur" cx="40%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="72%" stop-color="#fff4fa"/>
+                <stop offset="100%" stop-color="#eed6e8"/>
+              </radialGradient>
+              <radialGradient id="pandaBlush" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#f9a8d4" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="k-heart">
+              <path d="M50 48 C44 40 36 42 36 49 C36 55 50 62 50 62 C50 62 64 55 64 49 C64 42 56 40 50 48Z" fill="#f472b6"/>
+              <path d="M150 42 C145 35 138 37 138 43 C138 48 150 54 150 54 C150 54 162 48 162 43 C162 37 155 35 150 42Z" fill="#ec4899"/>
+              <circle cx="98" cy="34" r="3" fill="#fde047"/>
+              <circle cx="34" cy="78" r="2.6" fill="#c084fc"/>
+              <circle cx="166" cy="74" r="2.6" fill="#67e8f9"/>
+            </g>
+            <ellipse cx="100" cy="182" rx="44" ry="8" fill="#4a2c3a" opacity="0.14"/>
+            <g class="k-dance">
+              <circle cx="64" cy="68" r="17" fill="url(#pandaEar)"/>
+              <circle cx="136" cy="68" r="17" fill="url(#pandaEar)"/>
+              <ellipse cx="100" cy="158" rx="34" ry="23" fill="url(#pandaFur)" stroke="#3e2334" stroke-width="3"/>
+              <ellipse cx="100" cy="112" rx="52" ry="45" fill="url(#pandaFur)" stroke="#3e2334" stroke-width="3"/>
+              <ellipse cx="78" cy="109" rx="12" ry="9" transform="rotate(-14 78 109)" fill="#f3d8ea"/>
+              <ellipse cx="122" cy="109" rx="12" ry="9" transform="rotate(14 122 109)" fill="#f3d8ea"/>
+              <path d="M71 112 Q79 101 87 112" fill="none" stroke="#3e2334" stroke-width="4.2" stroke-linecap="round"/>
+              <path d="M113 112 Q121 101 129 112" fill="none" stroke="#3e2334" stroke-width="4.2" stroke-linecap="round"/>
+              <ellipse cx="64" cy="124" rx="11" ry="6.5" fill="url(#pandaBlush)"/>
+              <ellipse cx="136" cy="124" rx="11" ry="6.5" fill="url(#pandaBlush)"/>
+              <path d="M90 122 Q100 135 110 122" fill="none" stroke="#3e2334" stroke-width="3.6" stroke-linecap="round"/>
+              <ellipse cx="60" cy="140" rx="10" ry="15" transform="rotate(-48 60 140)" fill="url(#pandaEar)"/>
+              <ellipse cx="140" cy="140" rx="10" ry="15" transform="rotate(48 140 140)" fill="url(#pandaEar)"/>
+              <ellipse cx="82" cy="175" rx="9" ry="7" fill="url(#pandaEar)"/>
+              <ellipse cx="118" cy="175" rx="9" ry="7" fill="url(#pandaEar)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="eyebrow">You Made My Day</div>
+      <h2 class="holo-title">Thanku! <span class="em">😍</span></h2>
+      <p class="subtitle" style="margin-bottom:22px;">
+        Thank you mujhe maaf karne ke liye. Aap bahut achhi dost hain 🌸
+      </p>
+      <button class="holo-btn" id="toPage8Btn" type="button">Aapke liye kuch special... 🌹</button>
+    </section>
+
+    <!-- Page 11: Grand Finale 3D Rose Bouquet + 6 Elevated Promise Cards + WhatsApp Reply -->
+    <section class="screen final-page" id="screen-11">
+      <div class="eyebrow">A Small Thank-You</div>
+      <h2 class="holo-title">For You <span class="em">🌹</span></h2>
+      <p class="subtitle" style="margin-bottom:14px;">Yeh chhota sa phoolon ka guldasta aapke liye...</p>
+
+      <div class="bouquet-pedestal lev-wrap levitate">
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="bouquet-frame float-3d">
+          <img draggable="false" loading="lazy" decoding="async" src="assets/roses.jpg" alt="Peach and pink rose bouquet" />
+        </div>
+      </div>
+
+      <div class="promise-grid">
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🌙</div>Aapka respect aur support hamesha rakhoonga</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">☀️</div>Aapki khushi ki hamesha fikr rahegi</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">💫</div>Aapse baat karke har din behtar lagta hai</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🌸</div>Aapki smile sach mein bohot achhi hai</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🦋</div>Hamesha narmi aur izzat se baat karunga</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🌹</div>Aapki narazgi ki wajah kabhi nahi banunga</div>
+      </div>
+
+      <div class="holo-title" style="font-size:clamp(24px,5vw,34px);margin-bottom:6px;">
+        Wishing You Smiles <span class="em">🌸</span>
+      </div>
+
+      <div class="reaction-row" id="reactionRow">
+        <button class="react-btn selected" data-msg="Okay maaf kiya! Achha tha yeh 🌸" type="button" aria-label="Flower">🌸</button>
+        <button class="react-btn" data-msg="Haha woh No button bhaag raha tha 😂 Maaf kiya!" type="button" aria-label="Laughing">😂</button>
+        <button class="react-btn" data-msg="Thank you for the roses 🌹 Let's talk!" type="button" aria-label="Rose">🌹</button>
+        <button class="react-btn" data-msg="Fine, par treat deni padegi ab ☕✨" type="button" aria-label="Coffee">☕</button>
+      </div>
+
+      <div class="reply-box" id="replyPreview">"Okay maaf kiya! Achha tha yeh 🌸"</div>
+
+      <div class="btn-row">
+        <a class="wa-btn" id="waReplyLink" href="https://wa.me/919455508408?text=Okay%20maaf%20kiya!%20Achha%20tha%20yeh%20%F0%9F%8C%B8" target="_blank" rel="noopener noreferrer">Send on WhatsApp 💬</a>
+        <button class="holo-btn" id="copyReplyBtn" type="button">Copy reply 📋</button>
+        <button class="ghost-btn" id="replayBtn" type="button">Read again ↺</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="chapter-progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="chapterProgressFill"></div></div>
+    <span class="progress-label" id="chapterProgressLabel">1 / 11</span>
+  </div>
+
+  <audio id="pagePlayer" hidden loop playsinline preload="auto"></audio>
+  <audio id="prefetchPlayer" hidden muted preload="auto"></audio>
+  <script src="app.js" defer></script>
+</body>
+</html>
