@@ -1220,22 +1220,6 @@
   // ---------------- Event Wiring ----------------
   $("backBtn").addEventListener("click", () => { if (currentPage > 1) { playChime("soft"); goToPage(currentPage - 1); } });
 
-  if ($("muteBtn")) {
-    $("muteBtn").addEventListener("click", () => {
-      soundMuted = !soundMuted;
-      $("muteBtn").textContent = soundMuted ? "🔇" : "🔊";
-      pagePlayer.muted = soundMuted;
-      if (soundMuted) {
-        pagePlayer.pause();
-        if (_nySetMutedFn) _nySetMutedFn(true);
-      } else {
-        if (_nySetMutedFn) _nySetMutedFn(false);
-        playChime("soft");
-        tryPlayBg();
-      }
-    });
-  }
-
   $("themeBtn").addEventListener("click", () => {
     const isLight = document.body.classList.toggle("light-mode");
     $("themeBtn").textContent = isLight ? "🌙" : "☀️";
@@ -1679,6 +1663,8 @@
 
     _nyRunning = true;
     _nyLockedActive = true;
+    // Strict one-time view: lock immediately when Page 8 begins so even a mid-show refresh won't replay it
+    try { localStorage.setItem(NY_LOCK_KEY, "1"); } catch (e) {}
     document.body.classList.add("ny-fullscreen");
     stage.hidden = false;
     void stage.offsetHeight;
@@ -3191,6 +3177,25 @@
   });
   if (curtain) curtain.addEventListener("pointerdown", () => { if (!document.hidden) { clearTimeout(flashTimer); setBlackout(false); } });
 
+  // ---------------- Page 1 Sound / Headphones Welcome Notice ----------------
+  const audioHintModal = $("audioHintModal");
+  const audioHintOkBtn = $("audioHintOkBtn");
+  function openAudioHint() {
+    if (!audioHintModal) return;
+    audioHintModal.hidden = false;
+    void audioHintModal.offsetHeight;
+    requestAnimationFrame(() => audioHintModal.classList.add("visible"));
+  }
+  function closeAudioHint() {
+    unlockAudio();
+    playChime("soft");
+    if (!audioHintModal || audioHintModal.hidden) return;
+    audioHintModal.classList.remove("visible");
+    setTimeout(() => { audioHintModal.hidden = true; }, 320);
+  }
+  if (audioHintOkBtn) audioHintOkBtn.addEventListener("click", closeAudioHint);
+  if (audioHintModal) audioHintModal.addEventListener("click", (e) => { if (e.target === audioHintModal) closeAudioHint(); });
+
   // ---------------- Boot ----------------
   document.body.dataset.page = "1";
   updateThemeMeta(document.body.classList.contains("light-mode"));
@@ -3202,4 +3207,5 @@
   refreshActiveCards();
   startSpaceLoop();
   playPageAudio(1);
+  openAudioHint();
 })();
