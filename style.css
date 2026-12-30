@@ -1607,6 +1607,26 @@
       pointer-events: none !important;
       visibility: hidden !important;
     }
+    .ny-sound-btn[hidden] { display: none !important; }
+    .ny-sound-btn {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 32;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 224, 142, 0.55);
+      background: rgba(12, 10, 26, 0.78);
+      color: #fef3c7;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(251, 191, 36, 0.25);
+      cursor: pointer;
+    }
+    .ny-sound-btn:active { transform: translateX(-50%) scale(0.96); }
 
     /* Responsive Refinements */
     @media (max-width: 560px) {

@@ -43,7 +43,7 @@
   // ---------------- Gentle Offline Web Audio Tap Chimes ----------------
   let chimeCtx = null;
   function ensureChimeCtx() {
-    if (soundMuted || currentPage === 8) return null;
+    if (soundMuted) return null;
     try {
       if (!chimeCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -69,6 +69,7 @@
     osc.stop(t0 + dur + 0.02);
   }
   function playChime(kind) {
+    if (currentPage === 8) return;
     const ctx = ensureChimeCtx();
     if (!ctx) return;
     if (kind === "soft") {
@@ -1124,10 +1125,16 @@
     prefetchNextAudio(page);
   }
 
+  let _nyResumeFn = null;
+  let _nyAudioCleanup = null;
+  let _nySetMutedFn = null;
+
   function unlockAudio() {
     ensureChimeCtx();
+    if (_nyResumeFn) _nyResumeFn();
     tryPlayBg();
   }
+  document.addEventListener("pointerdown", unlockAudio, { capture: true, passive: true });
   document.addEventListener("touchend", unlockAudio, { capture: true, passive: true });
   document.addEventListener("click", unlockAudio, true);
   document.addEventListener("keydown", unlockAudio, true);
@@ -1220,7 +1227,9 @@
       pagePlayer.muted = soundMuted;
       if (soundMuted) {
         pagePlayer.pause();
+        if (_nySetMutedFn) _nySetMutedFn(true);
       } else {
+        if (_nySetMutedFn) _nySetMutedFn(false);
         playChime("soft");
         tryPlayBg();
       }
@@ -1264,7 +1273,7 @@
   $("toPage6Btn").addEventListener("click", openCutenessWarning);
   if ($("cutenessProceedBtn")) $("cutenessProceedBtn").addEventListener("click", () => { playChime("pop"); closeCutenessWarning(); goToPage(7); });
   if ($("cutenessStayBtn")) $("cutenessStayBtn").addEventListener("click", closeCutenessWarning);
-  if ($("toQuestionBtn")) $("toQuestionBtn").addEventListener("click", () => goToPage(8));
+  if ($("toQuestionBtn")) $("toQuestionBtn").addEventListener("click", () => { unlockAudio(); goToPage(8); });
 
   $("forgiveYesBtn").addEventListener("click", () => {
     playChime("win");
@@ -1640,11 +1649,18 @@
 
   function stopNewYearShow() {
     _nyRunning = false; _nyLockedActive = false;
+    _nyResumeFn = null; _nySetMutedFn = null;
     document.body.classList.remove("ny-fullscreen");
     if (_nyRaf) { cancelAnimationFrame(_nyRaf); _nyRaf = null; }
     if (_nyResizeHandler) { window.removeEventListener("resize", _nyResizeHandler); _nyResizeHandler = null; }
     if (_nyKeyHandler) { window.removeEventListener("keydown", _nyKeyHandler, true); _nyKeyHandler = null; }
-    if (_nyAudioCtx) { try { _nyAudioCtx.close(); } catch (e) {} _nyAudioCtx = null; }
+    if (_nyAudioCleanup) { try { _nyAudioCleanup(); } catch (e) {} _nyAudioCleanup = null; }
+    if (_nyAudioCtx) {
+      if (_nyAudioCtx !== chimeCtx) { try { _nyAudioCtx.close(); } catch (e) {} }
+      _nyAudioCtx = null;
+    }
+    const sb = $("nySoundBtn");
+    if (sb) sb.hidden = true;
     const st = $("nyStage");
     if (st) { st.classList.remove("visible"); st.hidden = true; }
   }
@@ -2349,52 +2365,92 @@
     }
 
     function createPanner(xNorm) {
-      if (_nyAudioCtx && _nyAudioCtx.createStereoPanner) {
-        const p = _nyAudioCtx.createStereoPanner();
-        p.pan.value = Math.max(-0.85, Math.min(0.85, ((xNorm == null ? 0.5 : xNorm) - 0.5) * 1.45));
-        p.connect(fxMaster);
-        return p;
-      }
+      try {
+        if (_nyAudioCtx && _nyAudioCtx.createStereoPanner) {
+          const p = _nyAudioCtx.createStereoPanner();
+          p.pan.value = Math.max(-0.85, Math.min(0.85, ((xNorm == null ? 0.5 : xNorm) - 0.5) * 1.45));
+          p.connect(fxMaster);
+          return p;
+        }
+      } catch (e) {}
       return fxMaster;
     }
 
+    const soundBtn = $("nySoundBtn");
+    function syncSoundBtn() {
+      if (!soundBtn) return;
+      const show = _nyRunning && !soundMuted && (!_nyAudioCtx || _nyAudioCtx.state !== "running");
+      if (soundBtn.hidden === show) soundBtn.hidden = !show;
+    }
+
     function ensureFxAudio() {
-      if (soundMuted) return false;
+      if (soundMuted) { syncSoundBtn(); return false; }
       try {
         if (!_nyAudioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-          _nyAudioCtx = new AC();
-
-          // Soft cinema compressor prevents distortion on phone speakers
-          fxComp = _nyAudioCtx.createDynamicsCompressor();
-          fxComp.threshold.value = -10;
-          fxComp.knee.value = 18;
-          fxComp.ratio.value = 6;
-          fxComp.connect(_nyAudioCtx.destination);
+          // Reuse already-unlocked shared chimeCtx from Page 1 so autoplay policy stays unlocked!
+          _nyAudioCtx = (chimeCtx && chimeCtx.state !== "closed") ? chimeCtx : new AC();
+          if (!chimeCtx) chimeCtx = _nyAudioCtx;
 
           fxMaster = _nyAudioCtx.createGain();
-          fxMaster.gain.value = 0.85;
-          fxMaster.connect(fxComp);
+          fxMaster.gain.value = soundMuted ? 0 : 0.90;
 
-          // Lush outdoor harbor stereo reverb tail
-          fxReverb = _nyAudioCtx.createConvolver();
-          fxReverb.buffer = makeStereoReverbIR(_nyAudioCtx, 2.2);
-          fxReverbGain = _nyAudioCtx.createGain();
-          fxReverbGain.gain.value = 0.36;
-          fxMaster.connect(fxReverb);
-          fxReverb.connect(fxReverbGain);
-          fxReverbGain.connect(fxComp);
+          // Soft cinema compressor prevents distortion on phone speakers (fallback direct if unsupported)
+          let outNode = _nyAudioCtx.destination;
+          try {
+            fxComp = _nyAudioCtx.createDynamicsCompressor();
+            fxComp.threshold.value = -10;
+            fxComp.knee.value = 18;
+            fxComp.ratio.value = 6;
+            fxComp.connect(_nyAudioCtx.destination);
+            outNode = fxComp;
+          } catch (e) { fxComp = null; }
+          fxMaster.connect(outNode);
+
+          // Lush outdoor harbor stereo reverb tail (shorter IR on 192kHz devices to prevent stutter)
+          try {
+            const irDur = _nyAudioCtx.sampleRate > 96000 ? 1.0 : 2.0;
+            fxReverb = _nyAudioCtx.createConvolver();
+            fxReverb.buffer = makeStereoReverbIR(_nyAudioCtx, irDur);
+            fxReverbGain = _nyAudioCtx.createGain();
+            fxReverbGain.gain.value = 0.34;
+            fxMaster.connect(fxReverb);
+            fxReverb.connect(fxReverbGain);
+            fxReverbGain.connect(outNode);
+          } catch (e) { fxReverb = null; fxReverbGain = null; }
 
           whooshBuf = makeNoise(_nyAudioCtx, 0.82, (i, l) => (Math.random() * 2 - 1) * Math.pow(i / l, 1.35));
           megaNoiseBuf = makeNoise(_nyAudioCtx, 1.65, (i, l) => (Math.random() * 2 - 1) * Math.exp(-i / (l * 0.34)) * (i > l * 0.14 && Math.random() < 0.045 ? 2.3 : 1));
           bigNoiseBuf = makeNoise(_nyAudioCtx, 0.95, (i, l) => (Math.random() * 2 - 1) * Math.exp(-i / (l * 0.25)) * (i > l * 0.14 && Math.random() < 0.04 ? 2.2 : 1));
           smallNoiseBuf = makeNoise(_nyAudioCtx, 0.56, (i, l) => (Math.random() * 2 - 1) * Math.exp(-i / (l * 0.25)));
           popBuf = makeNoise(_nyAudioCtx, 0.045, (i, l) => (Math.random() * 2 - 1) * Math.exp(-i / (l * 0.22)));
+
+          const onState = () => syncSoundBtn();
+          try { _nyAudioCtx.addEventListener("statechange", onState); } catch (e) {}
+          _nyAudioCleanup = () => {
+            try { _nyAudioCtx && _nyAudioCtx.removeEventListener("statechange", onState); } catch (e) {}
+            try { fxMaster && fxMaster.disconnect(); } catch (e) {}
+            try { fxReverb && fxReverb.disconnect(); } catch (e) {}
+            try { fxReverbGain && fxReverbGain.disconnect(); } catch (e) {}
+            try { fxComp && fxComp.disconnect(); } catch (e) {}
+            fxMaster = null; fxReverb = null; fxReverbGain = null; fxComp = null;
+          };
         }
-        if (_nyAudioCtx.state === "suspended") _nyAudioCtx.resume().catch(() => {});
+        if (_nyAudioCtx.state === "suspended") {
+          const rp = _nyAudioCtx.resume();
+          if (rp && rp.then) rp.then(syncSoundBtn, syncSoundBtn);
+        }
+        syncSoundBtn();
         return _nyAudioCtx.state === "running";
-      } catch (e) { return false; }
+      } catch (e) { syncSoundBtn(); return false; }
     }
+    _nyResumeFn = () => { ensureFxAudio(); };
+    _nySetMutedFn = (muted) => {
+      if (fxMaster) fxMaster.gain.value = muted ? 0 : 0.90;
+      if (!muted) ensureFxAudio();
+      else syncSoundBtn();
+    };
+    if (soundBtn) soundBtn.onclick = () => { ensureFxAudio(); };
     ensureFxAudio();
 
     // Subtle cinematic ambient chord shimmer swelling beneath the show
@@ -2758,10 +2814,10 @@
         wipePage8Media(true); stopNewYearShow(); resetDodge2(); goToPage(9, true); return;
       }
 
-      // Soft harmonic ambient pad chords swelling every 6.5s
-      if (t >= 1.5 && t < 72.5 && t - lastChordT >= 6.5) {
+      // Soft harmonic ambient pad chords swelling every 6.5s (only trigger when unlocked)
+      if (t >= 1.5 && t < 72.5 && t - lastChordT >= 6.5 && _nyAudioCtx && _nyAudioCtx.state === "running") {
         lastChordT = t;
-        playAmbientChord(CHORDS[chordIdx++ % CHORDS.length], 7.0, 0.036);
+        playAmbientChord(CHORDS[chordIdx++ % CHORDS.length], 7.0, 0.068);
       }
 
       // Heartbeat pulse synced with pink heart morph (t=50.5..52.1s)
