@@ -1088,7 +1088,16 @@
   let prefetchedUrl = "";
   let wantedPage = 1;
 
+  const ASCII_TRACK_URL = "assets/audio/track-07-ascii.mp3";
+
   function prefetchNextAudio(page) {
+    if (page === 7 && !_asciiStageShown) {
+      if (prefetchedUrl !== ASCII_TRACK_URL) {
+        prefetchedUrl = ASCII_TRACK_URL;
+        prefetchPlayer.src = prefetchedUrl;
+      }
+      return;
+    }
     for (let next = page + 1; next <= TOTAL_PAGES; next++) {
       if (TRACK_FILES[next]) {
         if (prefetchedUrl !== TRACK_FILES[next]) {
@@ -1108,9 +1117,11 @@
 
   function playPageAudio(page) {
     wantedPage = page;
-    const nextUrl = TRACK_FILES[page] || "";
+    const useAscii = (page === 7 && _asciiStageShown && !_asciiWiped);
+    const nextUrl = useAscii ? ASCII_TRACK_URL : (TRACK_FILES[page] || "");
     if (!nextUrl) {
       pagePlayer.pause();
+      pagePlayer.volume = 1;
       activeTrackUrl = "";
       prefetchNextAudio(page);
       return;
@@ -1120,6 +1131,8 @@
       pagePlayer.src = nextUrl;
       pagePlayer.currentTime = 0;
     }
+    pagePlayer.loop = !useAscii;
+    pagePlayer.volume = 1;
     pagePlayer.muted = soundMuted;
     tryPlayBg();
     prefetchNextAudio(page);
@@ -1528,6 +1541,9 @@
         blurTriggered = true;
         document.querySelectorAll(".protected-photo").forEach((el) => el.classList.add("fading-out"));
       }
+      if (t >= 19.2 && t < 20 && currentPage === 7 && activeTrackUrl === TRACK_FILES[7]) {
+        pagePlayer.volume = Math.max(0.05, 1 - (t - 19.2) / 0.8);
+      }
       if (t >= 20 && !_asciiStageShown) {
         _asciiStageShown = true;
         wipeRawPortraits();
@@ -1535,6 +1551,7 @@
         if (grid) grid.classList.add("grid-hidden");
         asciiReady = setupAsciiCanvas();
         if (currentPage === 7) {
+          playPageAudio(7);
           const stage = $("asciiStage");
           if (stage) {
             document.body.classList.add("ascii-fullscreen");
