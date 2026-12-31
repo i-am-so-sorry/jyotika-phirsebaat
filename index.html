@@ -153,9 +153,8 @@
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       text-align: center;
-      transform-style: preserve-3d;
-      will-change: transform;
       overflow: visible;
+      transition: transform 0.2s ease-out;
     }
 
     /* Glossy inner sheen overlay */
@@ -196,15 +195,15 @@
     /* 3D Glass Snowglobe Pedestal */
     .globe-stage {
       position: relative;
+      z-index: 12;
       width: 214px;
       height: 210px;
       margin: 0 auto 14px;
       display: grid;
       place-items: center;
-      transform-style: preserve-3d;
-      transform: translateZ(46px);
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -376,6 +375,7 @@
 
     .knock-btn {
       position: relative;
+      z-index: 15;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -389,22 +389,24 @@
       font-weight: 700;
       letter-spacing: 0.015em;
       cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       box-shadow:
         0 14px 28px rgba(236, 72, 153, 0.36),
         0 5px 0 #9d174d,
         inset 0 2px 2px rgba(255, 255, 255, 0.55);
-      transform: translateZ(34px);
-      transition: transform 0.16s cubic-bezier(.22, 1, .36, 1), box-shadow 0.16s ease;
+      transition: transform 0.14s cubic-bezier(.22, 1, .36, 1), box-shadow 0.14s ease;
     }
     .knock-btn:hover {
-      transform: translateZ(38px) translateY(-2px) scale(1.03);
+      transform: translateY(-2px) scale(1.03);
       box-shadow:
         0 18px 34px rgba(236, 72, 153, 0.44),
         0 7px 0 #9d174d,
         inset 0 2px 2px rgba(255, 255, 255, 0.65);
     }
     .knock-btn:active {
-      transform: translateZ(30px) translateY(3px) scale(0.98);
+      transform: translateY(3px) scale(0.98);
       box-shadow:
         0 8px 16px rgba(236, 72, 153, 0.28),
         0 2px 0 #9d174d,
@@ -701,11 +703,15 @@
       let tx = 0, ty = 0, cx = 0, cy = 0;
       if (!reduce && card) {
         window.addEventListener("pointermove", (e) => {
+          // Stop tilting while aiming at interactive controls so clicks never miss
+          if (e.target && e.target.closest && e.target.closest("#knockBtn, #globeStage")) {
+            tx = 0; ty = 0; return;
+          }
           const r = card.getBoundingClientRect();
           const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(180, r.width)));
           const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / Math.max(180, r.height)));
-          tx = -dy * 8.5;
-          ty = dx * 9.5;
+          tx = -dy * 6;
+          ty = dx * 7;
           card.style.setProperty("--gx", `${((e.clientX - r.left) / r.width) * 100}%`);
           card.style.setProperty("--gy", `${((e.clientY - r.top) / r.height) * 100}%`);
         }, { passive: true });
