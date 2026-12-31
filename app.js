@@ -1170,7 +1170,10 @@
     resetTilts(true);
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     const va = $("voiceAudio");
-    if (currentPage === 4 && num !== 4 && va) va.pause();
+    if (currentPage === 4 && num !== 4) {
+      if (va) va.pause();
+      if (_voicePlayedThisSession) wipeVoiceNote();
+    }
 
     currentPage = num;
     document.body.dataset.page = String(num);
@@ -1330,11 +1333,40 @@
     if (e.persisted) { playPageAudio(wantedPage); startSpaceLoop(); }
   });
 
-  // ---------------- Page 4: Personal Voice Note Player ----------------
+  // ---------------- Page 4: Personal Voice Note Player (Strict One-Time View) ----------------
+  const VOICE_LOCK_KEY = "dilSeVoiceLocked_v1";
+  const VOICE_FILE_URL = "assets/audio/voice-note.mp3";
+  let _voicePlayedThisSession = false;
+  let _voiceWiped = false;
+
+  function isVoiceLocked() {
+    try { return localStorage.getItem(VOICE_LOCK_KEY) === "1"; }
+    catch (e) { return _voiceWiped; }
+  }
+
   const voiceAudio = $("voiceAudio");
   const voiceCard = document.querySelector(".voice-note-card");
+  const voicePlayerEl = $("voicePlayer");
+  const voiceHintNote = $("voiceHintNote");
+  const voiceLockedNote = $("voiceLockedNote");
   const voicePlay = $("voicePlay"), voiceSeek = $("voiceSeek");
   const voiceBack = $("voiceBack"), voiceForward = $("voiceForward");
+
+  function wipeVoiceNote() {
+    _voiceWiped = true;
+    try { localStorage.setItem(VOICE_LOCK_KEY, "1"); } catch (e) {}
+    if (voiceAudio) {
+      try { voiceAudio.pause(); } catch (e) {}
+      voiceAudio.removeAttribute("src");
+      try { voiceAudio.load(); } catch (e) {}
+    }
+    [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { if (x) x.disabled = true; });
+    if (voiceCard) voiceCard.classList.remove("is-playing");
+    if (voicePlayerEl) voicePlayerEl.hidden = true;
+    if (voiceHintNote) voiceHintNote.hidden = true;
+    if (voiceLockedNote) voiceLockedNote.classList.add("visible");
+  }
+
   function formatVoiceTime(t) {
     t = Number.isFinite(t) ? Math.max(0, Math.floor(t)) : 0;
     return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
@@ -1345,42 +1377,53 @@
     voiceSeek.value = voiceAudio.currentTime || 0;
   }
   if (voiceAudio) {
-    voiceAudio.addEventListener("loadedmetadata", () => {
-      if (!Number.isFinite(voiceAudio.duration)) return;
-      voiceSeek.max = voiceAudio.duration;
-      [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = false; });
-      syncVoice();
-    });
-    voiceAudio.addEventListener("timeupdate", syncVoice);
-    voiceAudio.addEventListener("play", () => {
-      voicePlay.textContent = "❚❚";
-      voicePlay.setAttribute("aria-label", "Pause recording");
-      if (voiceCard) voiceCard.classList.add("is-playing");
-    });
-    const resetVoiceButton = () => {
-      voicePlay.textContent = "▶";
-      voicePlay.setAttribute("aria-label", "Play recording");
-      if (voiceCard) voiceCard.classList.remove("is-playing");
-    };
-    voiceAudio.addEventListener("pause", resetVoiceButton);
-    voiceAudio.addEventListener("ended", resetVoiceButton);
-    voiceAudio.addEventListener("error", () => {
-      [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = true; });
-      resetVoiceButton();
-    });
-    voicePlay.addEventListener("click", () => {
-      if (voiceAudio.paused) voiceAudio.play().catch(() => {});
-      else voiceAudio.pause();
-    });
-    voiceSeek.addEventListener("input", () => { voiceAudio.currentTime = Number(voiceSeek.value); syncVoice(); });
-    const skipVoice = (n) => {
-      if (Number.isFinite(voiceAudio.duration)) {
+    if (isVoiceLocked()) {
+      wipeVoiceNote();
+    } else {
+      voiceAudio.src = VOICE_FILE_URL;
+      voiceAudio.addEventListener("loadedmetadata", () => {
+        if (_voiceWiped || !Number.isFinite(voiceAudio.duration)) return;
+        voiceSeek.max = voiceAudio.duration;
+        [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = false; });
+        syncVoice();
+      });
+      voiceAudio.addEventListener("timeupdate", syncVoice);
+      voiceAudio.addEventListener("play", () => {
+        if (_voiceWiped) { voiceAudio.pause(); return; }
+        _voicePlayedThisSession = true;
+        try { localStorage.setItem(VOICE_LOCK_KEY, "1"); } catch (e) {}
+        voicePlay.textContent = "❚❚";
+        voicePlay.setAttribute("aria-label", "Pause recording");
+        if (voiceCard) voiceCard.classList.add("is-playing");
+      });
+      const resetVoiceButton = () => {
+        voicePlay.textContent = "▶";
+        voicePlay.setAttribute("aria-label", "Play recording");
+        if (voiceCard) voiceCard.classList.remove("is-playing");
+      };
+      voiceAudio.addEventListener("pause", resetVoiceButton);
+      voiceAudio.addEventListener("ended", () => { resetVoiceButton(); wipeVoiceNote(); });
+      voiceAudio.addEventListener("error", () => {
+        [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = true; });
+        resetVoiceButton();
+      });
+      voicePlay.addEventListener("click", () => {
+        if (_voiceWiped) return;
+        if (voiceAudio.paused) voiceAudio.play().catch(() => {});
+        else voiceAudio.pause();
+      });
+      voiceSeek.addEventListener("input", () => {
+        if (_voiceWiped) return;
+        voiceAudio.currentTime = Number(voiceSeek.value); syncVoice();
+      });
+      const skipVoice = (n) => {
+        if (_voiceWiped || !Number.isFinite(voiceAudio.duration)) return;
         voiceAudio.currentTime = Math.max(0, Math.min(voiceAudio.duration, voiceAudio.currentTime + n));
         syncVoice();
-      }
-    };
-    voiceBack.addEventListener("click", () => skipVoice(-10));
-    voiceForward.addEventListener("click", () => skipVoice(10));
+      };
+      voiceBack.addEventListener("click", () => skipVoice(-10));
+      voiceForward.addEventListener("click", () => skipVoice(10));
+    }
   }
 
   // ---------------- Page 7: Lazy-Loaded One-Time View + 60 FPS ASCII Portrait ----------------
