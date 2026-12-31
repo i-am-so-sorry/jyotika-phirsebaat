@@ -1208,8 +1208,10 @@
   // ---------------- WhatsApp & Copy Reply ----------------
   function updateWaReply(msg) {
     selectedReply = msg;
-    $("replyPreview").textContent = `"${msg}"`;
-    $("waReplyLink").href = `https://wa.me/919455508408?text=${encodeURIComponent(msg)}`;
+    const prev = $("replyPreview");
+    const link = $("waReplyLink");
+    if (prev) prev.textContent = `"${msg}"`;
+    if (link) link.href = `https://wa.me/919455508408?text=${encodeURIComponent(msg)}`;
   }
 
   function copyReply(text) {
@@ -1286,16 +1288,18 @@
     goToPage(11);
   });
 
-  $("reactionRow").addEventListener("click", (e) => {
-    const btn = e.target.closest(".react-btn");
-    if (!btn) return;
-    document.querySelectorAll(".react-btn").forEach((b) => b.classList.remove("selected"));
-    btn.classList.add("selected");
-    updateWaReply(btn.dataset.msg);
-    playChime("pop");
-    spawnBurstFrom(btn, 14);
-  });
-  $("copyReplyBtn").addEventListener("click", () => { playChime("soft"); copyReply(selectedReply); });
+  if ($("reactionRow")) {
+    $("reactionRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".react-btn");
+      if (!btn) return;
+      document.querySelectorAll(".react-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      updateWaReply(btn.dataset.msg);
+      playChime("pop");
+      spawnBurstFrom(btn, 14);
+    });
+  }
+  if ($("copyReplyBtn")) $("copyReplyBtn").addEventListener("click", () => { playChime("soft"); copyReply(selectedReply); });
   $("replayBtn").addEventListener("click", () => {
     playChime("soft");
     mistRevealed = false;
