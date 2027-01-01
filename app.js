@@ -1170,10 +1170,7 @@
     resetTilts(true);
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     const va = $("voiceAudio");
-    if (currentPage === 4 && num !== 4) {
-      if (va) va.pause();
-      if (_voicePlayedThisSession) wipeVoiceNote();
-    }
+    if (currentPage === 4 && num !== 4 && va) va.pause();
 
     currentPage = num;
     document.body.dataset.page = String(num);
@@ -1337,39 +1334,20 @@
     if (e.persisted) { playPageAudio(wantedPage); startSpaceLoop(); }
   });
 
-  // ---------------- Page 4: Personal Voice Note Player (Strict One-Time View) ----------------
-  const VOICE_LOCK_KEY = "dilSeVoiceLocked_v1";
+  // ---------------- Page 4: Personal Voice Note Player (Always Replayable) ----------------
   const VOICE_FILE_URL = "assets/audio/voice-note.mp3";
-  let _voicePlayedThisSession = false;
-  let _voiceWiped = false;
+  try {
+    localStorage.removeItem("dilSeVoiceLocked_v1");
+    localStorage.removeItem("dilSePortraitsLocked_v5");
+    localStorage.removeItem("dilSeNewYearLocked_v1");
+  } catch (e) {}
 
-  function isVoiceLocked() {
-    try { return localStorage.getItem(VOICE_LOCK_KEY) === "1"; }
-    catch (e) { return _voiceWiped; }
-  }
+  function isVoiceLocked() { return false; }
 
   const voiceAudio = $("voiceAudio");
   const voiceCard = document.querySelector(".voice-note-card");
-  const voicePlayerEl = $("voicePlayer");
-  const voiceHintNote = $("voiceHintNote");
-  const voiceLockedNote = $("voiceLockedNote");
   const voicePlay = $("voicePlay"), voiceSeek = $("voiceSeek");
   const voiceBack = $("voiceBack"), voiceForward = $("voiceForward");
-
-  function wipeVoiceNote() {
-    _voiceWiped = true;
-    try { localStorage.setItem(VOICE_LOCK_KEY, "1"); } catch (e) {}
-    if (voiceAudio) {
-      try { voiceAudio.pause(); } catch (e) {}
-      voiceAudio.removeAttribute("src");
-      try { voiceAudio.load(); } catch (e) {}
-    }
-    [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { if (x) x.disabled = true; });
-    if (voiceCard) voiceCard.classList.remove("is-playing");
-    if (voicePlayerEl) voicePlayerEl.hidden = true;
-    if (voiceHintNote) voiceHintNote.hidden = true;
-    if (voiceLockedNote) voiceLockedNote.classList.add("visible");
-  }
 
   function formatVoiceTime(t) {
     t = Number.isFinite(t) ? Math.max(0, Math.floor(t)) : 0;
@@ -1381,56 +1359,47 @@
     voiceSeek.value = voiceAudio.currentTime || 0;
   }
   if (voiceAudio) {
-    if (isVoiceLocked()) {
-      wipeVoiceNote();
-    } else {
-      voiceAudio.src = VOICE_FILE_URL;
-      voiceAudio.addEventListener("loadedmetadata", () => {
-        if (_voiceWiped || !Number.isFinite(voiceAudio.duration)) return;
-        voiceSeek.max = voiceAudio.duration;
-        [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = false; });
-        syncVoice();
-      });
-      voiceAudio.addEventListener("timeupdate", syncVoice);
-      voiceAudio.addEventListener("play", () => {
-        if (_voiceWiped) { voiceAudio.pause(); return; }
-        _voicePlayedThisSession = true;
-        try { localStorage.setItem(VOICE_LOCK_KEY, "1"); } catch (e) {}
-        voicePlay.textContent = "❚❚";
-        voicePlay.setAttribute("aria-label", "Pause recording");
-        if (voiceCard) voiceCard.classList.add("is-playing");
-      });
-      const resetVoiceButton = () => {
-        voicePlay.textContent = "▶";
-        voicePlay.setAttribute("aria-label", "Play recording");
-        if (voiceCard) voiceCard.classList.remove("is-playing");
-      };
-      voiceAudio.addEventListener("pause", resetVoiceButton);
-      voiceAudio.addEventListener("ended", () => { resetVoiceButton(); wipeVoiceNote(); });
-      voiceAudio.addEventListener("error", () => {
-        [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = true; });
-        resetVoiceButton();
-      });
-      voicePlay.addEventListener("click", () => {
-        if (_voiceWiped) return;
-        if (voiceAudio.paused) voiceAudio.play().catch(() => {});
-        else voiceAudio.pause();
-      });
-      voiceSeek.addEventListener("input", () => {
-        if (_voiceWiped) return;
-        voiceAudio.currentTime = Number(voiceSeek.value); syncVoice();
-      });
-      const skipVoice = (n) => {
-        if (_voiceWiped || !Number.isFinite(voiceAudio.duration)) return;
-        voiceAudio.currentTime = Math.max(0, Math.min(voiceAudio.duration, voiceAudio.currentTime + n));
-        syncVoice();
-      };
-      voiceBack.addEventListener("click", () => skipVoice(-10));
-      voiceForward.addEventListener("click", () => skipVoice(10));
-    }
+    voiceAudio.src = VOICE_FILE_URL;
+    voiceAudio.addEventListener("loadedmetadata", () => {
+      if (!Number.isFinite(voiceAudio.duration)) return;
+      voiceSeek.max = voiceAudio.duration;
+      [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = false; });
+      syncVoice();
+    });
+    voiceAudio.addEventListener("timeupdate", syncVoice);
+    voiceAudio.addEventListener("play", () => {
+      voicePlay.textContent = "❚❚";
+      voicePlay.setAttribute("aria-label", "Pause recording");
+      if (voiceCard) voiceCard.classList.add("is-playing");
+    });
+    const resetVoiceButton = () => {
+      voicePlay.textContent = "▶";
+      voicePlay.setAttribute("aria-label", "Play recording");
+      if (voiceCard) voiceCard.classList.remove("is-playing");
+    };
+    voiceAudio.addEventListener("pause", resetVoiceButton);
+    voiceAudio.addEventListener("ended", resetVoiceButton);
+    voiceAudio.addEventListener("error", () => {
+      [voicePlay, voiceSeek, voiceBack, voiceForward].forEach((x) => { x.disabled = true; });
+      resetVoiceButton();
+    });
+    voicePlay.addEventListener("click", () => {
+      if (voiceAudio.paused) voiceAudio.play().catch(() => {});
+      else voiceAudio.pause();
+    });
+    voiceSeek.addEventListener("input", () => {
+      voiceAudio.currentTime = Number(voiceSeek.value); syncVoice();
+    });
+    const skipVoice = (n) => {
+      if (!Number.isFinite(voiceAudio.duration)) return;
+      voiceAudio.currentTime = Math.max(0, Math.min(voiceAudio.duration, voiceAudio.currentTime + n));
+      syncVoice();
+    };
+    voiceBack.addEventListener("click", () => skipVoice(-10));
+    voiceForward.addEventListener("click", () => skipVoice(10));
   }
 
-  // ---------------- Page 7: Lazy-Loaded One-Time View + 60 FPS ASCII Portrait ----------------
+  // ---------------- Page 7: Lazy-Loaded Portraits + 60 FPS ASCII Reveal (Replayable) ----------------
   let _portraitData = null;
   let _asciiData = null;
   let _portraitsStarted = false;
@@ -1439,32 +1408,23 @@
   let _asciiRaf = null;
   let _asciiResizeHandler = null;
   let _asciiStageShown = false;
-  const PORTRAIT_LOCK_KEY = "dilSePortraitsLocked_v5";
   try {
-    ["v1", "v2", "v3", "v4"].forEach((v) => localStorage.removeItem("dilSePortraitsLocked_" + v));
+    ["v1", "v2", "v3", "v4", "v5"].forEach((v) => localStorage.removeItem("dilSePortraitsLocked_" + v));
   } catch (e) {}
 
-  function isPortraitsLocked() {
-    try { return localStorage.getItem(PORTRAIT_LOCK_KEY) === "1"; }
-    catch (e) { return _portraitsWiped && _asciiWiped; }
-  }
+  function isPortraitsLocked() { return false; }
 
   function wipeRawPortraits() {
     if (_portraitsWiped) return;
     _portraitsWiped = true;
-    _portraitData = null;
-    if (window.__PAGE7_DATA) window.__PAGE7_DATA.portraits = null;
     document.querySelectorAll(".protected-photo").forEach((el) => {
-      el.style.backgroundImage = "none";
-      el.remove();
+      el.classList.add("fading-out");
     });
   }
 
   function wipeAllPage7Media() {
     wipeRawPortraits();
     _asciiWiped = true;
-    _asciiData = null;
-    window.__PAGE7_DATA = null;
     if (_asciiRaf) { cancelAnimationFrame(_asciiRaf); _asciiRaf = null; }
     if (_asciiResizeHandler) { window.removeEventListener("resize", _asciiResizeHandler); _asciiResizeHandler = null; }
     const badge = $("p7Loading");
@@ -1487,7 +1447,11 @@
       stage.classList.remove("visible");
       setTimeout(() => { stage.hidden = true; }, 900);
     }
-    try { localStorage.setItem(PORTRAIT_LOCK_KEY, "1"); } catch (e) {}
+    // Reset so revisiting Page 7 replays smoothly every time
+    _portraitsStarted = false;
+    _portraitsWiped = false;
+    _asciiWiped = false;
+    _asciiStageShown = false;
   }
 
   function openProtectedPortraits() {
@@ -1524,10 +1488,20 @@
   function beginProtectedPortraits() {
     if (_portraitsStarted || isPortraitsLocked() || !window.__PAGE7_DATA) return;
     _portraitsStarted = true;
+    _portraitsWiped = false;
+    _asciiWiped = false;
+    _asciiStageShown = false;
+    const gridReset = document.querySelector("#screen-7 .portrait-grid");
+    if (gridReset) gridReset.classList.remove("grid-hidden");
+    const noteReset = $("portraitsLockedNote");
+    if (noteReset) noteReset.classList.remove("visible");
+    const qBtnReset = $("toQuestionBtn");
+    if (qBtnReset) { qBtnReset.hidden = true; qBtnReset.style.display = "none"; }
     _portraitData = window.__PAGE7_DATA.portraits;
     _asciiData = window.__PAGE7_DATA.ascii;
 
     document.querySelectorAll(".protected-photo").forEach((el) => {
+      el.classList.remove("fading-out");
       const i = Number(el.dataset.portraitIdx);
       if (_portraitData && _portraitData[i]) el.style.backgroundImage = `url('${_portraitData[i]}')`;
     });
@@ -1669,14 +1643,11 @@
   let _nyRaf = null, _nyRunning = false, _nyLockedActive = false;
   let _nyResizeHandler = null, _nyKeyHandler = null, _nyAudioCtx = null;
 
-  function isNewYearLocked() {
-    try { return localStorage.getItem(NY_LOCK_KEY) === "1"; }
-    catch (e) { return window.__PAGE8_WIPED === true; }
-  }
+  function isNewYearLocked() { return false; }
 
   function decodeNyPortrait() {
     const raw = window.__PAGE8_DATA && window.__PAGE8_DATA.payload;
-    if (!raw || isNewYearLocked()) return null;
+    if (!raw) return null;
     try {
       const k = "Jyotika2027DilSeSorryHeartKey!";
       const bin = atob(raw);
@@ -1686,14 +1657,10 @@
     } catch (e) { return null; }
   }
 
-  function wipePage8Media(lockPermanent) {
-    window.__PAGE8_DATA = null; window.__PAGE8_WIPED = true;;
+  function wipePage8Media() {
     const canvas = $("nyCanvas");
     if (canvas) { const c = canvas.getContext("2d"); if (c) c.clearRect(0, 0, canvas.width, canvas.height); }
-    if (lockPermanent) { try { localStorage.setItem(NY_LOCK_KEY, "1"); } catch (e) {} }
   }
-
-  if (isNewYearLocked()) wipePage8Media(false);
 
   function stopNewYearShow() {
     _nyRunning = false; _nyLockedActive = false;
@@ -1727,8 +1694,6 @@
 
     _nyRunning = true;
     _nyLockedActive = true;
-    // Strict one-time view: lock immediately when Page 8 begins so even a mid-show refresh won't replay it
-    try { localStorage.setItem(NY_LOCK_KEY, "1"); } catch (e) {}
     document.body.classList.add("ny-fullscreen");
     stage.hidden = false;
     void stage.offsetHeight;

@@ -3,853 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="robots" content="noindex, nofollow, noarchive" />
-  <meta name="theme-color" content="#ffeef7" />
-  <title>Oopsie! Locked by Admin</title>
-  <style>
-    :root {
-      --bg-1: #fff0f7;
-      --bg-2: #f4e3ff;
-      --bg-3: #ffe8f1;
-      --card: rgba(255, 255, 255, 0.72);
-      --card-edge: rgba(255, 255, 255, 0.92);
-      --card-shadow:
-        0 34px 70px rgba(157, 45, 118, 0.18),
-        0 10px 24px rgba(236, 72, 153, 0.12),
-        inset 0 2px 1px rgba(255, 255, 255, 0.85),
-        inset 0 -3px 10px rgba(236, 72, 153, 0.08);
-      --text: #3d1c37;
-      --text-soft: #754e6f;
-      --badge-bg: rgba(255, 255, 255, 0.88);
-      --badge-border: rgba(236, 72, 153, 0.30);
-      --badge-text: #be185d;
-      --pill-bg: linear-gradient(135deg, #fff1f6 0%, #f7e8ff 100%);
-      --pill-border: rgba(244, 63, 94, 0.30);
-      --pill-text: #be123c;
-      --btn-bg: rgba(255, 255, 255, 0.85);
-      --btn-text: #5a2650;
-      --globe-glow: rgba(244, 114, 182, 0.34);
-      --ring-a: rgba(236, 72, 153, 0.48);
-      --ring-b: rgba(139, 92, 246, 0.42);
-      --toast-bg: rgba(53, 22, 49, 0.90);
-      --toast-text: #fff5fa;
-    }
-
-    body.dark-mode {
-      --bg-1: #090517;
-      --bg-2: #190b30;
-      --bg-3: #220b2a;
-      --card: rgba(28, 17, 50, 0.72);
-      --card-edge: rgba(244, 114, 182, 0.28);
-      --card-shadow:
-        0 34px 80px rgba(0, 0, 0, 0.62),
-        0 0 48px rgba(236, 72, 153, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -3px 12px rgba(168, 85, 247, 0.16);
-      --text: #fdf2f8;
-      --text-soft: #d9bfe0;
-      --badge-bg: rgba(255, 255, 255, 0.10);
-      --badge-border: rgba(249, 168, 212, 0.35);
-      --badge-text: #f9a8d4;
-      --pill-bg: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(168, 85, 247, 0.18));
-      --pill-border: rgba(251, 113, 133, 0.40);
-      --pill-text: #fecdd3;
-      --btn-bg: rgba(255, 255, 255, 0.11);
-      --btn-text: #fdf2f8;
-      --globe-glow: rgba(236, 72, 153, 0.38);
-      --ring-a: rgba(244, 114, 182, 0.52);
-      --ring-b: rgba(192, 132, 252, 0.48);
-      --toast-bg: rgba(255, 244, 250, 0.94);
-      --toast-text: #351631;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      min-height: 100%;
-      width: 100%;
-      overflow-x: clip;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 15% 18%, rgba(244, 114, 182, 0.36), transparent 44%),
-        radial-gradient(circle at 86% 22%, rgba(196, 181, 253, 0.36), transparent 42%),
-        radial-gradient(circle at 72% 84%, rgba(251, 191, 36, 0.16), transparent 36%),
-        radial-gradient(circle at 22% 82%, rgba(236, 72, 153, 0.24), transparent 44%),
-        linear-gradient(150deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
-      transition: background 0.45s ease, color 0.35s ease;
-    }
-
-    #bgCanvas, #fxCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    #bgCanvas { z-index: 0; }
-    #fxCanvas { z-index: 20; }
-
-    .theme-btn {
-      position: fixed;
-      top: calc(16px + env(safe-area-inset-top, 0px));
-      right: calc(16px + env(safe-area-inset-right, 0px));
-      z-index: 30;
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 1px solid var(--card-edge);
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      font-size: 19px;
-      cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 10px 22px rgba(139, 44, 114, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-      transition: transform 0.2s cubic-bezier(.22, 1, .36, 1);
-    }
-    .theme-btn:hover { transform: translateY(-2px) scale(1.06); }
-    .theme-btn:active { transform: scale(0.92); }
-
-    main {
-      position: relative;
-      z-index: 5;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 28px 18px;
-      perspective: 1200px;
-    }
-
-    .scene-wrap {
-      position: relative;
-      width: min(100%, 468px);
-      transform-style: preserve-3d;
-    }
-
-    /* Ambient 3D floating charms orbiting outside the card */
-    .charm {
-      position: absolute;
-      font-size: 26px;
-      filter: drop-shadow(0 8px 14px rgba(236, 72, 153, 0.28));
-      pointer-events: none;
-      z-index: 8;
-      animation: bob 4.2s ease-in-out infinite;
-    }
-    .charm.c1 { top: -18px; left: -12px; font-size: 30px; animation-delay: 0s; }
-    .charm.c2 { top: 22px; right: -16px; font-size: 26px; animation-delay: -1.3s; }
-    .charm.c3 { bottom: 48px; left: -18px; font-size: 24px; animation-delay: -2.2s; }
-    .charm.c4 { bottom: -14px; right: 12px; font-size: 28px; animation-delay: -0.7s; }
-
-    .lock-card {
-      position: relative;
-      width: 100%;
-      padding: 34px 26px 32px;
-      border-radius: 36px;
-      background: var(--card);
-      border: 1.5px solid var(--card-edge);
-      box-shadow: var(--card-shadow);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      text-align: center;
-      overflow: visible;
-      transition: transform 0.2s ease-out;
-    }
-
-    /* Glossy inner sheen overlay */
-    .glare-clip {
-      position: absolute;
-      inset: 0;
-      border-radius: 35px;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .glare {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 18%), rgba(255, 255, 255, 0.45), transparent 62%);
-      opacity: 0.7;
-    }
-    body.dark-mode .glare { opacity: 0.20; }
-
-    .eyebrow {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 15px;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      border: 1px solid var(--badge-border);
-      color: var(--badge-text);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      transform: translateZ(26px);
-      margin-bottom: 18px;
-    }
-
-    /* 3D Glass Snowglobe Pedestal */
-    .globe-stage {
-      position: relative;
-      z-index: 12;
-      width: 214px;
-      height: 210px;
-      margin: 0 auto 14px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .orbit-ring {
-      position: absolute;
-      width: 222px;
-      height: 76px;
-      border-radius: 50%;
-      border: 2px solid var(--ring-a);
-      transform: rotateX(68deg) rotateZ(-14deg);
-      box-shadow: 0 0 18px var(--globe-glow);
-      pointer-events: none;
-      animation: orbitTilt 6s ease-in-out infinite;
-    }
-    .orbit-ring.r2 {
-      width: 238px;
-      height: 82px;
-      border-color: var(--ring-b);
-      transform: rotateX(68deg) rotateZ(16deg);
-      animation-delay: -3s;
-    }
-
-    .globe-aura {
-      position: absolute;
-      width: 196px;
-      height: 196px;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--globe-glow) 0%, transparent 70%);
-      filter: blur(8px);
-      pointer-events: none;
-    }
-
-    .snowglobe {
-      position: relative;
-      width: 174px;
-      height: 174px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.24) 24%, rgba(244, 114, 182, 0.14) 60%, rgba(139, 92, 246, 0.26) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.86);
-      box-shadow:
-        0 26px 46px rgba(157, 45, 118, 0.26),
-        inset 0 10px 24px rgba(255, 255, 255, 0.68),
-        inset 0 -16px 30px rgba(168, 85, 247, 0.22);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      animation: floaty 4s ease-in-out infinite;
-      transition: transform 0.25s cubic-bezier(.22, 1, .36, 1);
-    }
-    .snowglobe.knock {
-      animation: wiggle 0.55s cubic-bezier(.36, .07, .19, .97);
-    }
-
-    .snowglobe::after {
-      content: "";
-      position: absolute;
-      top: 12px;
-      left: 24px;
-      width: 56px;
-      height: 26px;
-      border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
-      transform: rotate(-28deg);
-      pointer-events: none;
-    }
-
-    .globe-base {
-      position: absolute;
-      bottom: 8px;
-      width: 118px;
-      height: 26px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #fce7f3 0%, #f472b6 55%, #be185d 100%);
-      box-shadow:
-        0 14px 26px rgba(157, 45, 118, 0.34),
-        inset 0 2px 4px rgba(255, 255, 255, 0.72),
-        inset 0 -3px 6px rgba(107, 15, 58, 0.35);
-      transform: translateZ(-6px);
-      z-index: 1;
-    }
-    .globe-base::after {
-      content: "♥";
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .bear-svg {
-      width: 148px;
-      height: 148px;
-      position: relative;
-      z-index: 2;
-      filter: drop-shadow(0 10px 14px rgba(120, 40, 88, 0.20));
-      transform: translateY(6px);
-    }
-
-    h1 {
-      position: relative;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(28px, 6.4vw, 37px);
-      font-weight: 700;
-      line-height: 1.16;
-      letter-spacing: -0.01em;
-      margin-bottom: 10px;
-      background: linear-gradient(130deg, #ec4899 0%, #a855f7 54%, #6366f1 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 4px 12px rgba(236, 72, 153, 0.20));
-      transform: translateZ(34px);
-    }
-    body.dark-mode h1 {
-      background: linear-gradient(130deg, #fbcfe8 0%, #e9d5ff 52%, #a5b4fc 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .msg-hi {
-      position: relative;
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 17px;
-      line-height: 1.55;
-      color: var(--text);
-      margin-bottom: 8px;
-      transform: translateZ(24px);
-    }
-
-    .msg-en {
-      position: relative;
-      font-size: 14.5px;
-      line-height: 1.62;
-      color: var(--text-soft);
-      max-width: 370px;
-      margin: 0 auto 20px;
-      transform: translateZ(20px);
-    }
-
-    .status-pill {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      border: 1px solid var(--pill-border);
-      color: var(--pill-text);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      transform: translateZ(28px);
-      margin-bottom: 18px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #f43f5e;
-      box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6);
-      animation: pulse 1.9s ease-out infinite;
-    }
-
-    .knock-btn {
-      position: relative;
-      z-index: 15;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 26px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ec4899 0%, #d946ef 48%, #8b5cf6 100%);
-      color: #ffffff;
-      font-size: 14.5px;
-      font-weight: 700;
-      letter-spacing: 0.015em;
-      cursor: pointer;
-      pointer-events: auto;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow:
-        0 14px 28px rgba(236, 72, 153, 0.36),
-        0 5px 0 #9d174d,
-        inset 0 2px 2px rgba(255, 255, 255, 0.55);
-      transition: transform 0.14s cubic-bezier(.22, 1, .36, 1), box-shadow 0.14s ease;
-    }
-    .knock-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow:
-        0 18px 34px rgba(236, 72, 153, 0.44),
-        0 7px 0 #9d174d,
-        inset 0 2px 2px rgba(255, 255, 255, 0.65);
-    }
-    .knock-btn:active {
-      transform: translateY(3px) scale(0.98);
-      box-shadow:
-        0 8px 16px rgba(236, 72, 153, 0.28),
-        0 2px 0 #9d174d,
-        inset 0 2px 2px rgba(255, 255, 255, 0.45);
-    }
-
-    .foot-note {
-      position: relative;
-      margin-top: 20px;
-      font-size: 12.5px;
-      color: var(--text-soft);
-      opacity: 0.88;
-      transform: translateZ(16px);
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(20px);
-      z-index: 40;
-      padding: 11px 20px;
-      border-radius: 999px;
-      background: var(--toast-bg);
-      color: var(--toast-text);
-      font-size: 13.5px;
-      font-weight: 600;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.26s ease, transform 0.26s cubic-bezier(.22, 1, .36, 1);
-      white-space: nowrap;
-      max-width: calc(100vw - 28px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @keyframes floaty {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-9px); }
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0px) rotate(-6deg) translateZ(56px); }
-      50% { transform: translateY(-10px) rotate(8deg) translateZ(64px); }
-    }
-    @keyframes orbitTilt {
-      0%, 100% { transform: rotateX(68deg) rotateZ(-14deg) scale(1); }
-      50% { transform: rotateX(64deg) rotateZ(10deg) scale(1.04); }
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
-      70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
-    }
-    @keyframes wiggle {
-      0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
-      18% { transform: translateX(-7px) rotate(-5deg) scale(1.04); }
-      38% { transform: translateX(7px) rotate(5deg) scale(1.05); }
-      58% { transform: translateX(-5px) rotate(-3deg) scale(1.02); }
-      78% { transform: translateX(4px) rotate(2deg) scale(1.01); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .charm, .snowglobe, .orbit-ring, .dot { animation: none; }
-    }
-
-    @media (max-width: 480px) {
-      .lock-card { padding: 30px 20px 26px; border-radius: 30px; }
-      .globe-stage { width: 190px; height: 186px; }
-      .snowglobe { width: 156px; height: 156px; }
-      .bear-svg { width: 132px; height: 132px; }
-      .orbit-ring { width: 196px; height: 68px; }
-      .orbit-ring.r2 { width: 210px; height: 74px; }
-      .charm.c1 { left: 4px; top: -14px; font-size: 24px; }
-      .charm.c2 { right: 2px; top: 14px; font-size: 22px; }
-      .charm.c3 { left: 2px; font-size: 20px; }
-      .charm.c4 { right: 6px; font-size: 22px; }
-    }
-  </style>
+  <meta name="theme-color" content="#fcebf6" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dil Se Sorry — A Special 3D Note</title>
+  <meta name="description" content="A heartfelt interactive 3D note made with care." />
+  <meta property="og:title" content="Dil Se Sorry 🌸" />
+  <meta property="og:description" content="Ek chhota sa dil se note aapke liye..." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/bouquet.jpg" />
+  <link rel="preload" as="image" href="assets/bouquet.jpg" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <canvas id="bgCanvas" aria-hidden="true"></canvas>
-  <canvas id="fxCanvas" aria-hidden="true"></canvas>
-  <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Toggle theme">🌙</button>
+<body class="antigrav-on light-mode">
+  <div id="privacyCurtain" aria-hidden="true"></div>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob a1"></div>
+    <div class="aurora-blob a2"></div>
+    <div class="aurora-blob a3"></div>
+  </div>
 
-  <main>
-    <div class="scene-wrap" id="sceneWrap">
-      <div class="charm c1" aria-hidden="true">🎀</div>
-      <div class="charm c2" aria-hidden="true">✨</div>
-      <div class="charm c3" aria-hidden="true">🌸</div>
-      <div class="charm c4" aria-hidden="true">💖</div>
-
-      <section class="lock-card" id="lockCard" aria-labelledby="lockTitle">
-        <div class="glare-clip" aria-hidden="true"><div class="glare"></div></div>
-
-        <div class="eyebrow">🎀 Access Restricted</div>
-
-        <div class="globe-stage" id="globeStage" title="Tap the snowglobe!">
-          <div class="globe-aura" aria-hidden="true"></div>
-          <div class="orbit-ring" aria-hidden="true"></div>
-          <div class="orbit-ring r2" aria-hidden="true"></div>
-          <div class="snowglobe" id="snowglobe">
-            <!-- Cute 3D-shaded plush teddy bear holding a glossy rose-gold padlock -->
-            <svg class="bear-svg" viewBox="0 0 180 180" role="img" aria-label="Cute plush teddy bear holding a golden heart lock">
-              <defs>
-                <radialGradient id="fur" cx="38%" cy="30%" r="72%">
-                  <stop offset="0%" stop-color="#fff4ea" />
-                  <stop offset="52%" stop-color="#efd1bb" />
-                  <stop offset="100%" stop-color="#c99573" />
-                </radialGradient>
-                <radialGradient id="earIn" cx="45%" cy="40%" r="65%">
-                  <stop offset="0%" stop-color="#ffd5e7" />
-                  <stop offset="100%" stop-color="#e593b6" />
-                </radialGradient>
-                <radialGradient id="muzzle" cx="45%" cy="35%" r="70%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="100%" stop-color="#f7dfd0" />
-                </radialGradient>
-                <radialGradient id="blush" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#ff6ea6" stop-opacity="0.72" />
-                  <stop offset="100%" stop-color="#ff6ea6" stop-opacity="0" />
-                </radialGradient>
-                <linearGradient id="lockBody" x1="20%" y1="0%" x2="85%" y2="100%">
-                  <stop offset="0%" stop-color="#fff3b0" />
-                  <stop offset="45%" stop-color="#fbbf24" />
-                  <stop offset="100%" stop-color="#d97706" />
-                </linearGradient>
-                <linearGradient id="shackle" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ffffff" />
-                  <stop offset="45%" stop-color="#e5e7eb" />
-                  <stop offset="100%" stop-color="#9ca3af" />
-                </linearGradient>
-                <linearGradient id="bowG" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f9a8d4" />
-                  <stop offset="55%" stop-color="#ec4899" />
-                  <stop offset="100%" stop-color="#9d174d" />
-                </linearGradient>
-              </defs>
-
-              <!-- Ears -->
-              <circle cx="52" cy="48" r="22" fill="url(#fur)" />
-              <circle cx="52" cy="49" r="12" fill="url(#earIn)" />
-              <circle cx="128" cy="48" r="22" fill="url(#fur)" />
-              <circle cx="128" cy="49" r="12" fill="url(#earIn)" />
-
-              <!-- Cute pink bow on left ear -->
-              <g transform="translate(48 30) rotate(-22)">
-                <ellipse cx="-11" cy="0" rx="11" ry="7" fill="url(#bowG)" />
-                <ellipse cx="11" cy="0" rx="11" ry="7" fill="url(#bowG)" />
-                <circle cx="0" cy="0" r="4.8" fill="#fbcfe8" />
-              </g>
-
-              <!-- Plump 3D body -->
-              <ellipse cx="90" cy="134" rx="44" ry="38" fill="url(#fur)" />
-
-              <!-- Head -->
-              <ellipse cx="90" cy="84" rx="50" ry="44" fill="url(#fur)" />
-
-              <!-- Soft blush cheeks -->
-              <ellipse cx="58" cy="94" rx="13" ry="8" fill="url(#blush)" />
-              <ellipse cx="122" cy="94" rx="13" ry="8" fill="url(#blush)" />
-
-              <!-- Glossy puppy eyes -->
-              <circle cx="71" cy="82" r="8.8" fill="#2c1623" />
-              <circle cx="68.5" cy="78.8" r="3.4" fill="#ffffff" />
-              <circle cx="73.5" cy="85.2" r="1.6" fill="#ffd9ec" />
-
-              <circle cx="109" cy="82" r="8.8" fill="#2c1623" />
-              <circle cx="106.5" cy="78.8" r="3.4" fill="#ffffff" />
-              <circle cx="111.5" cy="85.2" r="1.6" fill="#ffd9ec" />
-
-              <!-- Cute worried eyebrows -->
-              <path d="M62 67 Q70 63 77 68" stroke="#8a5a3c" stroke-width="2.6" stroke-linecap="round" fill="none" />
-              <path d="M103 68 Q110 63 118 67" stroke="#8a5a3c" stroke-width="2.6" stroke-linecap="round" fill="none" />
-
-              <!-- Muzzle, nose & sweet little sorry mouth -->
-              <ellipse cx="90" cy="98" rx="19" ry="14" fill="url(#muzzle)" />
-              <ellipse cx="90" cy="93" rx="6.2" ry="4.4" fill="#4a2033" />
-              <ellipse cx="88" cy="91.6" rx="2.1" ry="1.1" fill="#ffffff" opacity="0.7" />
-              <path d="M84 103 Q90 99.5 96 103" stroke="#6a3846" stroke-width="2.3" stroke-linecap="round" fill="none" />
-
-              <!-- Glossy 3D golden padlock held in front -->
-              <g transform="translate(90 132)">
-                <path d="M-13 -4 V-16 A13 13 0 0 1 13 -16 V-4" fill="none" stroke="url(#shackle)" stroke-width="7" stroke-linecap="round" />
-                <rect x="-22" y="-6" width="44" height="36" rx="11" fill="url(#lockBody)" stroke="#fff7cc" stroke-width="1.4" />
-                <rect x="-17" y="-2" width="16" height="8" rx="4" fill="#ffffff" opacity="0.45" />
-                <!-- Heart keyhole -->
-                <path d="M0 19 C-7 13 -11 8 -6 4 C-3 1 0 5 0 6 C0 5 3 1 6 4 C11 8 7 13 0 19 Z" fill="#9d174d" />
-              </g>
-
-              <!-- Plush paws hugging the lock -->
-              <ellipse cx="64" cy="134" rx="14" ry="12" fill="url(#fur)" transform="rotate(14 64 134)" />
-              <ellipse cx="116" cy="134" rx="14" ry="12" fill="url(#fur)" transform="rotate(-14 116 134)" />
-              <circle cx="62" cy="136" r="4" fill="#f7c8dc" opacity="0.85" />
-              <circle cx="118" cy="136" r="4" fill="#f7c8dc" opacity="0.85" />
-
-              <!-- Tiny sparkle stars inside globe -->
-              <path d="M29 102 L31.5 95 L34 102 L41 104.5 L34 107 L31.5 114 L29 107 L22 104.5 Z" fill="#fffbeb" opacity="0.92" />
-              <path d="M148 76 L149.8 71 L151.6 76 L156.6 77.8 L151.6 79.6 L149.8 84.6 L148 79.6 L143 77.8 Z" fill="#fce7f3" opacity="0.92" />
-            </svg>
-          </div>
-          <div class="globe-base" aria-hidden="true"></div>
-        </div>
-
-        <h1 id="lockTitle">Oopsie! Page Locked</h1>
-
-        <p class="msg-hi">Sorry yaar, yeh page abhi admin ne lock kiya hai.</p>
-        <p class="msg-en">Keeping this little corner safe right now — please contact the admin to unlock and view this page. 💕</p>
-
-        <div class="status-pill" role="status">
-          <span class="dot" aria-hidden="true"></span>
-          <span>Locked by Admin · Contact Admin</span>
-        </div>
-
-        <div>
-          <button class="knock-btn" id="knockBtn" type="button">Tap to knock softly 💌</button>
-        </div>
-
-        <p class="foot-note">Thank you for being so sweet &amp; patient 🌸</p>
-      </section>
+  <div class="cuteness-modal" id="audioHintModal" hidden role="dialog" aria-modal="true" aria-labelledby="audioHintTitle">
+    <div class="cuteness-card">
+      <div class="cuteness-badge">🎧 Sound Tip</div>
+      <div class="cuteness-icon">🎧✨</div>
+      <h3 class="cuteness-title" id="audioHintTitle">Best With Headphones</h3>
+      <p class="cuteness-msg">Please use headphones or keep your volume at a medium level for the best music &amp; sound experience.</p>
+      <div class="cuteness-actions">
+        <button class="holo-btn" id="audioHintOkBtn" type="button">Got it ✨</button>
+      </div>
     </div>
-  </main>
+  </div>
+
+  <div class="cuteness-modal" id="cutenessWarnModal" hidden role="dialog" aria-modal="true" aria-labelledby="cutenessWarnTitle">
+    <div class="cuteness-card">
+      <div class="cuteness-badge">⚠️ Warning Sign</div>
+      <div class="cuteness-icon">⚠️💖</div>
+      <h3 class="cuteness-title" id="cutenessWarnTitle">Over-Cuteness Detected on Next Page!</h3>
+      <p class="cuteness-msg">Caution: Extreme cuteness ahead 🌸 Take a breath, keep smiling, and watch closely.</p>
+      <div class="cuteness-wait">⏳ Please wait till the very end — don't skip! ✨</div>
+      <div class="cuteness-actions">
+        <button class="holo-btn" id="cutenessProceedBtn" type="button">I'm Ready, Open It 💕</button>
+        <button class="cuteness-stay" id="cutenessStayBtn" type="button">← Wait a second</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ascii-stage" id="asciiStage" hidden>
+    <canvas id="asciiPortraitCanvas" aria-label="Animated glowing I am sorry Jyotika portrait"></canvas>
+    <div class="photo-shield" aria-hidden="true"></div>
+  </div>
+  <div class="ny-stage" id="nyStage" hidden>
+    <canvas id="nyCanvas" aria-label="Happy New Year 2027 fireworks and glowing portrait"></canvas>
+    <div class="photo-shield" aria-hidden="true"></div>
+    <button class="ny-sound-btn" id="nySoundBtn" type="button" hidden>Tap for Sound 🔊</button>
+  </div>
+  <canvas id="space3dCanvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal 3D Glass Top Bar -->
+  <header class="top-bar">
+    <div class="top-group">
+      <button class="pill-btn invisible" id="backBtn" type="button" aria-label="Previous page">← Back</button>
+    </div>
+    <div class="top-group">
+      <button class="pill-btn theme-pill" id="themeBtn" type="button" aria-label="Toggle light or dark mode" title="Toggle theme">🌙</button>
+    </div>
+  </header>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (() => {
-      const themeBtn = document.getElementById("themeBtn");
-      const meta = document.querySelector('meta[name="theme-color"]');
-      const toast = document.getElementById("toast");
-      const card = document.getElementById("lockCard");
-      const globe = document.getElementById("snowglobe");
-      const globeStage = document.getElementById("globeStage");
-      const knockBtn = document.getElementById("knockBtn");
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  <main class="stage">
+    <!-- Page 1: 3D Bouquet Hero + Funny Dodging No Button -->
+    <section class="screen active" id="screen-1">
+      <div class="flower-scene" aria-hidden="true"><span>🌸</span><span>✿</span><span>🌼</span><span>🌸</span><span>✿</span><span>🌷</span></div>
+      <div class="hero-orbit-stage lev-wrap levitate">
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="orbit-ring ring-2" aria-hidden="true"></div>
+        <div class="bouquet-hero float-3d">
+          <img id="heroBouquetImg" draggable="false" decoding="async" src="assets/bouquet.jpg" alt="A glowing sorry bouquet">
+        </div>
+      </div>
+      <div class="eyebrow">A Special Note For You</div>
+      <h1 class="holo-title">Hey... <span class="em">🥺</span></h1>
+      <p class="subtitle">
+        Mujhe pata hai aap thodi naraz hain... par please ek baar meri baat sun lijiyega?
+      </p>
+      <div class="dodge-msg" id="dodgeMsg1" aria-live="polite"></div>
+      <div class="dodge-arena" id="dodgeArena1">
+        <button class="holo-btn" id="yesStartBtn" type="button">Theek hai, bolo 🌸</button>
+        <button class="ghost-btn dodger-btn" id="noStartBtn" type="button">Nahi, gussa hoon 😤</button>
+      </div>
+    </section>
 
-      themeBtn.addEventListener("click", () => {
-        const dark = document.body.classList.toggle("dark-mode");
-        themeBtn.textContent = dark ? "☀️" : "🌙";
-        if (meta) meta.setAttribute("content", dark ? "#090517" : "#ffeef7");
-      });
+    <!-- Page 2: 3D Frosted Breath-Glass Wipe-Off Card -->
+    <section class="screen" id="screen-2">
+      <div class="eyebrow">Chapter 01 · Clear The Mist</div>
+      <h2 class="holo-title">Thoda dhundhla sa lag raha hai</h2>
+      <p class="subtitle">Glass par ungli pher kar dhundh hataiyega</p>
 
-      // Paste your free Web3Forms access key (from https://web3forms.com) here:
-      const WEB3FORMS_ACCESS_KEY = "1d294fc1-6c37-43c0-a34c-45422cd727d8";
-      const NOTIFY_COOLDOWN_MS = 30000;
-      let lastNotifyAt = 0;
+      <div class="mist-wrap float-3d" id="mistWrap">
+        <div class="mist-secret">
+          <p>"Aapki har narazgi mujhe manzoor hai... main aapko manane ya khud ko sahi batane nahi aaya, bas jo dhundh hamare beech aa gayi thi, uske paar ki sachai rakhne aaya hoon."</p>
+          <span>— No arguments, just honesty</span>
+        </div>
+        <canvas id="mistCanvas" aria-label="Wipe away the frosted glass mist"></canvas>
+      </div>
 
-      async function sendKnockEmail() {
-        if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY") return false;
-        const now = Date.now();
-        if (now - lastNotifyAt < NOTIFY_COOLDOWN_MS) return true;
-        lastNotifyAt = now;
-        try {
-          const res = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-              access_key: WEB3FORMS_ACCESS_KEY,
-              subject: "Knock Knock! Someone tapped on your locked page",
-              from_name: "Jyotika Locked Page",
-              message: "Someone tapped 'Tap to knock softly' on your locked page at " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST."
-            })
-          });
-          return res.ok;
-        } catch (e) {
-          return false;
-        }
-      }
+      <div class="mist-meter" id="mistMeter" aria-hidden="true">
+        <div class="mist-meter-bar"><div class="mist-meter-fill" id="mistMeterFill"></div></div>
+        <span id="mistMeterTxt">0% clear</span>
+      </div>
 
-      const msgs = [
-        "Knock knock heard! Admin has been notified 🥺🔒",
-        "Bear sent your knock to the admin! Please wait 💕",
-        "So close! The admin knows you knocked ✨"
-      ];
-      const fallbackMsgs = [
-        "Knock knock heard! Contact the admin to unlock 🥺🔒",
-        "Bear says: sorry, still locked! Message admin please 💕",
-        "So close! Ask the admin for access ✨"
-      ];
-      let knockIdx = 0;
-      let toastTimer = null;
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-      }
+      <button class="ghost-btn" id="revealMistBtn" type="button">Reveal it ✨</button>
+      <button class="holo-btn" id="toPage3Btn" type="button" style="display:none;margin-top:10px;">Aage padhein →</button>
+    </section>
 
-      // Soft damped 3D spring tilt
-      let tx = 0, ty = 0, cx = 0, cy = 0;
-      if (!reduce && card) {
-        window.addEventListener("pointermove", (e) => {
-          // Stop tilting while aiming at interactive controls so clicks never miss
-          if (e.target && e.target.closest && e.target.closest("#knockBtn, #globeStage")) {
-            tx = 0; ty = 0; return;
-          }
-          const r = card.getBoundingClientRect();
-          const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(180, r.width)));
-          const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / Math.max(180, r.height)));
-          tx = -dy * 6;
-          ty = dx * 7;
-          card.style.setProperty("--gx", `${((e.clientX - r.left) / r.width) * 100}%`);
-          card.style.setProperty("--gy", `${((e.clientY - r.top) / r.height) * 100}%`);
-        }, { passive: true });
-        document.addEventListener("pointerleave", () => { tx = 0; ty = 0; });
-      }
+    <!-- Page 3: 3D Sealed Envelope -> Luxury Glass Stationery Letter -->
+    <section class="screen" id="screen-3">
+      <div class="envelope-stage" id="envelopeStage">
+        <div class="eyebrow">Chapter 02 · A New Beginning</div>
+        <h2 class="holo-title" style="font-size:clamp(26px,5.6vw,38px);margin-bottom:20px;">Ek chhota sa khat <span class="em">💌</span></h2>
+        <div class="envelope-card float-3d levitate" id="envelopeCard" role="button" tabindex="0" aria-label="Open the sealed letter">
+          <div class="envelope-pocket" aria-hidden="true"></div>
+          <div class="envelope-flap" aria-hidden="true">
+            <svg viewBox="0 0 380 134" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.68)"/>
+                  <stop offset="100%" stop-color="rgba(244,114,182,0.34)"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,2 Q0,0 12,0 L368,0 Q380,0 380,2 L190,126 Z" fill="url(#flapGrad)" stroke="rgba(244,114,182,0.45)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <button class="wax-seal" id="openEnvelopeBtn" type="button" aria-label="Tap heart seal to open letter"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff7fb" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+          <div class="envelope-caption">For Jyotika<small>Tap the seal to open ✨</small></div>
+        </div>
+      </div>
 
-      // Background bokeh + falling petals/hearts
-      const bgCanvas = document.getElementById("bgCanvas");
-      const bgCtx = bgCanvas.getContext("2d");
-      const fxCanvas = document.getElementById("fxCanvas");
-      const fxCtx = fxCanvas.getContext("2d");
-      let W = 0, H = 0;
+      <div class="dashed-letter float-3d new-beginning letter-locked" id="letterCard">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div class="eyebrow">Chapter 02 · A New Beginning</div>
+          <h2 class="holo-title" style="font-size:clamp(26px,5.8vw,34px);">Is naye Saal Se....</h2>
+        </div>
+        <p style="color:var(--pink);font-family:var(--font-serif);font-style:italic;font-size:17px;">Dil se,</p>
+        <p>Jo kuch bhi hamare beech bigda, uski poori galti main khud par leta hoon—bina kisi safai, bina kisi bahane ke. Shayad main hi cheezon ko sahi se sambhaal nahi paaya, aur uski wajah se aapko takleef hui. Meri har galti ke liye dil se maafi maangta hoon, aur vaada karta hoon ki jo bhi baat aapko khatakti ho, main khud ko poori tarah sudhaar lunga.</p>
+        <p>Aaj naya saal hai, aur aapse bas ek hi chhoti si guzarish hai—kya hum is naye saal ki shuruat saath kar sakte hain? Purani saari galtiyan aur kadwahat beete hue saal mein hi chhod dete hain. Hum dono mehnat karna jaante hain, hamari field bhi ek hai aur sapne bhi—agar saath milkar apni 11th ko mazboot karein aur 12th mein poori jaan laga dein, toh JEE ka yeh safar hum dono ke liye sach mein kamaal ka ho sakta hai.</p>
+        <p>Beeta hua waqt main badal nahi sakta, par aane wale kal ko aapke saath khoobsurat zaroor banana chahta hoon—kyunki itna sab hone ke baad bhi, meri zindagi ki sabse favorite insaan aaj bhi aap hi hain.</p>
+        <p>Chaliye, is naye saal mein phir se ek naya khwaab bunte hain,<br>Jo baatein adhoori reh gayi thin, unhe phir se sunte hain.<br>Is baar na koi ego, na koi doori, na baat bigadne ka darr—<br>Is baar bas sukoon se, is naye saal ki shuruat saath karte hain. 🌸</p>
+        <div style="text-align:center;margin-top:22px;position:relative;z-index:2;">
+          <button class="holo-btn" id="toPage4Btn" type="button">Meri awaaz bhi sunna... →</button>
+        </div>
+      </div>
+    </section>
 
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        bgCanvas.width = fxCanvas.width = Math.round(W * dpr);
-        bgCanvas.height = fxCanvas.height = Math.round(H * dpr);
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resize();
-      window.addEventListener("resize", resize);
+    <!-- Page 4: Personal Voice Note Card -->
+    <section class="screen" id="screen-4">
+      <div class="voice-note-card float-3d">
+        <div class="eyebrow">Chapter 03 · Apology Audio</div>
+        <div class="voice-icon" aria-hidden="true">🎙️</div>
+        <h2 class="holo-title">A small apology<br><span class="em">for you</span></h2>
+        <p class="subtitle" id="voiceHintNote" style="margin:6px auto 14px;font-size:13px;">Put on headphones &amp; listen softly 🎧</p>
+        <div class="voice-player" id="voicePlayer">
+          <div class="vinyl-wrap">
+            <div class="vinyl-ring" aria-hidden="true"></div>
+            <img id="voiceBouquetImg" draggable="false" class="voice-bouquet" src="assets/bouquet.jpg" alt="Sorry bouquet">
+          </div>
+          <div class="voice-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="voice-controls">
+            <div class="voice-buttons">
+              <button type="button" id="voiceBack" aria-label="Back 10 seconds" disabled>↶ 10</button>
+              <button type="button" id="voicePlay" aria-label="Play recording" disabled>▶</button>
+              <button type="button" id="voiceForward" aria-label="Forward 10 seconds" disabled>10 ↷</button>
+            </div>
+            <input id="voiceSeek" type="range" min="0" max="1" value="0" step="0.1" aria-label="Seek recording" disabled>
+            <div class="voice-times"><span id="voiceElapsed">0:00</span><span id="voiceDuration">0:00</span></div>
+          </div>
+          <audio id="voiceAudio" preload="metadata"></audio>
+        </div>
+        <div class="portraits-locked-note" id="voiceLockedNote">Yeh voice note sirf ek baar sunne ke liye tha — hamesha dil mein rahega 🎙️🌸</div>
+        <button class="holo-btn" id="toPromisesBtn" type="button">Mere vaade →</button>
+      </div>
+    </section>
 
-      const orbs = Array.from({ length: 28 }, (_, i) => ({
-        x: Math.random(), y: Math.random(),
-        r: 14 + (i % 6) * 10,
-        vx: (Math.random() - 0.5) * 0.00014,
-        vy: 0.00010 + Math.random() * 0.00018,
-        col: i % 3 === 0 ? "236,72,153" : (i % 3 === 1 ? "168,85,247" : "251,146,190")
-      }));
-      const petals = Array.from({ length: 16 }, (_, i) => ({
-        x: Math.random() * 1200, y: Math.random() * 900,
-        vy: 0.45 + Math.random() * 0.65,
-        sway: Math.random() * Math.PI * 2,
-        rot: Math.random() * Math.PI * 2,
-        r: 5 + (i % 4) * 2.2,
-        col: i % 2 === 0 ? "#f9a8d4" : "#f472b6"
-      }));
+    <!-- Page 5: Tap-to-Reveal 4 Apology Cards -->
+    <section class="screen" id="screen-5">
+      <div class="eyebrow">Chapter 04 · Four Promises</div>
+      <h2 class="holo-title">Chaar sachchi baatein</h2>
+      <p class="subtitle" id="cardCountTxt">Har card par tap kariyega (0 / 4 padha)</p>
 
-      const bursts = [];
-      function spawnBurst(x, y, n) {
-        const glyphs = ["💖", "💕", "✨", "🌸", "🔒"];
-        for (let i = 0; i < n; i++) {
-          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
-          const spd = 2.6 + Math.random() * 4.4;
-          bursts.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 2.4,
-            g: 0.14,
-            life: 0,
-            max: 48 + Math.random() * 24,
-            size: 16 + Math.random() * 10,
-            ch: glyphs[i % glyphs.length]
-          });
-        }
-      }
+      <div class="cards-stack" id="revealCardsStack"></div>
 
-      function triggerKnock(el) {
-        globe.classList.remove("knock");
-        void globe.offsetWidth;
-        globe.classList.add("knock");
-        const r = el.getBoundingClientRect();
-        spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 16);
-        const keyReady = WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY !== "YOUR_WEB3FORMS_ACCESS_KEY";
-        const idx = knockIdx++;
-        if (keyReady) {
-          showToast(msgs[idx % msgs.length]);
-          sendKnockEmail();
-        } else {
-          showToast(fallbackMsgs[idx % fallbackMsgs.length]);
-        }
-      }
-      knockBtn.addEventListener("click", () => triggerKnock(knockBtn));
-      globeStage.addEventListener("click", () => triggerKnock(globeStage));
+      <button class="holo-btn" id="toPage5Btn" type="button" style="display:none;">Aage dekhein →</button>
+    </section>
 
-      function loop(t) {
-        // Spring tilt update
-        if (!reduce && card) {
-          cx += (tx - cx) * 0.10;
-          cy += (ty - cy) * 0.10;
-          card.style.transform = `rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;
-        }
+    <!-- Page 6: Favorite Person 3D Pedestal Grid -->
+    <section class="screen" id="screen-6">
+      <div class="eyebrow">Chapter 05 · Favorite Person</div>
+      <h2 class="holo-title">Why you're so special <span class="em">🌸</span></h2>
+      <p class="subtitle">Kuch khaas baatein jo aapko sabse alag banati hain</p>
 
-        // Background bokeh & drifting soft petals
-        bgCtx.clearRect(0, 0, W, H);
-        const dark = document.body.classList.contains("dark-mode");
-        for (const o of orbs) {
-          o.x += o.vx; o.y -= o.vy;
-          if (o.y < -0.1) { o.y = 1.1; o.x = Math.random(); }
-          if (o.x < -0.1) o.x = 1.1;
-          if (o.x > 1.1) o.x = -0.1;
-          const gx = o.x * W, gy = o.y * H;
-          const gr = bgCtx.createRadialGradient(gx, gy, 0, gx, gy, o.r * 1.9);
-          gr.addColorStop(0, `rgba(${o.col},${dark ? 0.22 : 0.20})`);
-          gr.addColorStop(1, `rgba(${o.col},0)`);
-          bgCtx.fillStyle = gr;
-          bgCtx.beginPath(); bgCtx.arc(gx, gy, o.r * 1.9, 0, Math.PI * 2); bgCtx.fill();
-        }
-        for (const p of petals) {
-          p.y += p.vy;
-          p.x += Math.sin(t * 0.001 + p.sway) * 0.55;
-          p.rot += 0.015;
-          if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
-          if (p.x > W + 20) p.x = -20;
-          if (p.x < -20) p.x = W + 20;
-          bgCtx.save();
-          bgCtx.translate(p.x, p.y);
-          bgCtx.rotate(p.rot);
-          bgCtx.globalAlpha = dark ? 0.45 : 0.55;
-          bgCtx.fillStyle = p.col;
-          bgCtx.beginPath();
-          bgCtx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
-          bgCtx.fill();
-          bgCtx.restore();
-        }
+      <div class="fav-grid">
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:0s;">🌸</div>
+          <h4>Unmatched Grace</h4>
+          <p>Aapki simplicity aur natural smile aapko alag banati hai.</p>
+        </div>
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:0.4s;">🏆</div>
+          <h4>City Topper</h4>
+          <p>Shehar ki topper hokar bhi itni shaant aur down-to-earth—aapki mehnat sach mein inspire karti hai.</p>
+        </div>
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:0.8s;">✨</div>
+          <h4>Same Mindset &amp; Dream</h4>
+          <p>Ek jaisi soch, ek hi goal aur wahi dream college—aapke saath aage badhne ka alag hi junoon milta hai.</p>
+        </div>
+        <div class="fav-card float-3d">
+          <div class="fav-emoji-badge" style="animation-delay:1.2s;">💫</div>
+          <h4>Same Roots &amp; Values</h4>
+          <p>Ek hi background aur ek jaise sanskar—isliye aapse har baat itni natural aur apni si lagti hai.</p>
+        </div>
+      </div>
 
-        // Foreground knock bursts
-        fxCtx.clearRect(0, 0, W, H);
-        fxCtx.textAlign = "center";
-        fxCtx.textBaseline = "middle";
-        for (let i = bursts.length - 1; i >= 0; i--) {
-          const b = bursts[i];
-          b.life++;
-          if (b.life >= b.max) { bursts.splice(i, 1); continue; }
-          b.vy += b.g; b.x += b.vx; b.y += b.vy;
-          const a = 1 - b.life / b.max;
-          fxCtx.globalAlpha = a;
-          fxCtx.font = `${Math.round(b.size * (0.7 + 0.4 * a))}px serif`;
-          fxCtx.fillText(b.ch, b.x, b.y);
-        }
-        fxCtx.globalAlpha = 1;
+      <button class="holo-btn" id="toPage6Btn" type="button">Ek zaroori sawal... 🥺</button>
+    </section>
 
-        if (!reduce) requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-    })();
-  </script>
+    <!-- Page 7: Three Personal Portraits (Lazy-Loaded + One-Time View + 60 FPS ASCII Reveal) -->
+    <section class="screen" id="screen-7">
+      <div class="eyebrow">Chapter 06 · From My Heart</div>
+      <h2 class="holo-title">A Little Something For You <span class="em">🌸</span></h2>
+      <p class="subtitle">Aapki ye teen tasveerein mujhe bahut achhi lagti hain, isliye socha inhe ek chhoti si jagah doon. Bas ek simple appreciation, bina kisi awkwardness ke.</p>
+      <div class="lazy-badge" id="p7Loading">Loading something special... ✨</div>
+      <div class="portrait-grid">
+        <div class="portrait-slot">
+          <figure class="portrait float-3d"><div class="portrait-image"><div class="protected-photo" role="img" aria-label="Her warm smile" data-portrait-idx="0"></div><div class="photo-shield" aria-hidden="true"></div></div><figcaption>Your smile</figcaption></figure>
+        </div>
+        <div class="portrait-slot">
+          <figure class="portrait float-3d"><div class="portrait-image"><div class="protected-photo" role="img" aria-label="Her beautiful eyes" data-portrait-idx="1"></div><div class="photo-shield" aria-hidden="true"></div></div><figcaption>Your beautiful eyes</figcaption></figure>
+        </div>
+        <div class="portrait-slot">
+          <figure class="portrait float-3d"><div class="portrait-image"><div class="protected-photo" role="img" aria-label="Simply her" data-portrait-idx="2"></div><div class="photo-shield" aria-hidden="true"></div></div><figcaption>Simply you</figcaption></figure>
+        </div>
+      </div>
+      <div class="portraits-locked-note" id="portraitsLockedNote">Aapki ye khoobsurat yaadein hamesha dil mein rahengi 🌸</div>
+      <button class="holo-btn" id="toQuestionBtn" type="button" hidden style="display:none">Happy New Year 2027 ✨</button>
+    </section>
+
+    <!-- Page 8: Happy New Year 2027 Cinematic Fireworks Finale (Lazy-Loaded) -->
+    <section class="screen" id="screen-8" aria-label="Happy New Year 2027"></section>
+
+    <!-- Page 9: Upgraded 3D-Shaded Plush Pleading Puppy inside Glass Snowglobe -->
+    <section class="screen" id="screen-9">
+      <div class="lev-wrap levitate">
+        <div class="kawaii-stage float-3d" aria-label="Cute pleading puppy eyes animation">
+          <svg viewBox="0 0 200 200" width="168" height="168" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="pupFur" cx="38%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="68%" stop-color="#fff1f7"/>
+                <stop offset="100%" stop-color="#f3d8ea"/>
+              </radialGradient>
+              <radialGradient id="earPink" cx="45%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fce7f3"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </radialGradient>
+              <radialGradient id="eyeGloss" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#6b3d54"/>
+                <stop offset="100%" stop-color="#2c1624"/>
+              </radialGradient>
+              <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#f9a8d4" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="182" rx="44" ry="8" fill="#8b5a6e" opacity="0.14"/>
+            <g class="k-body">
+              <g class="k-ears">
+                <circle cx="60" cy="70" r="19" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+                <circle cx="60" cy="70" r="10.5" fill="url(#earPink)"/>
+                <circle cx="140" cy="70" r="19" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+                <circle cx="140" cy="70" r="10.5" fill="url(#earPink)"/>
+              </g>
+              <ellipse cx="100" cy="158" rx="35" ry="23" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+              <ellipse cx="75" cy="171" rx="10" ry="7" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="2.5"/>
+              <ellipse cx="125" cy="171" rx="10" ry="7" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="2.5"/>
+              <ellipse cx="100" cy="112" rx="53" ry="45" fill="url(#pupFur)" stroke="#8b5a6e" stroke-width="3"/>
+              <g class="k-eye">
+                <circle cx="78" cy="109" r="11.5" fill="url(#eyeGloss)"/>
+                <circle cx="74" cy="104.5" r="4.2" fill="#ffffff"/>
+                <circle cx="82.5" cy="113.5" r="2.1" fill="#fbcfe8"/>
+                <circle cx="122" cy="109" r="11.5" fill="url(#eyeGloss)"/>
+                <circle cx="118" cy="104.5" r="4.2" fill="#ffffff"/>
+                <circle cx="126.5" cy="113.5" r="2.1" fill="#fbcfe8"/>
+              </g>
+              <circle class="k-tear" cx="70" cy="121" r="3.4" fill="#67e8f9"/>
+              <circle class="k-tear" cx="130" cy="121" r="3.4" fill="#67e8f9" style="animation-delay:0.55s;"/>
+              <ellipse cx="61" cy="124" rx="12" ry="7.5" fill="url(#blushGrad)"/>
+              <ellipse cx="139" cy="124" rx="12" ry="7.5" fill="url(#blushGrad)"/>
+              <ellipse cx="100" cy="120" rx="4.5" ry="3.2" fill="#8b5a6e"/>
+              <path d="M93 128 Q100 122 107 128" fill="none" stroke="#8b5a6e" stroke-width="3" stroke-linecap="round"/>
+              <g transform="translate(100 150) scale(0.72)">
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f9a8d4" transform="rotate(0)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f472b6" transform="rotate(72)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f9a8d4" transform="rotate(144)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f472b6" transform="rotate(216)"/>
+                <ellipse cx="0" cy="-7" rx="5" ry="8.5" fill="#f9a8d4" transform="rotate(288)"/>
+                <circle r="4.2" fill="#fde047"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="eyebrow">The Big Question</div>
+      <h2 class="holo-title">Kya aap mujhe maaf karengi? <span class="em">🥺</span></h2>
+      <p class="subtitle">Please udaas mat rahiye...</p>
+      <div class="dodge-msg" id="dodgeMsg2" aria-live="polite"></div>
+      <div class="dodge-arena" id="dodgeArena2">
+        <button class="holo-btn" id="forgiveYesBtn" type="button">Haan, maaf kiya 🌸</button>
+        <button class="ghost-btn dodger-btn" id="forgiveNoBtn" type="button">Nahi 😤</button>
+      </div>
+    </section>
+
+    <!-- Page 10: Upgraded 3D-Shaded Happy Dancing Panda inside Glass Snowglobe -->
+    <section class="screen" id="screen-10">
+      <div class="lev-wrap levitate">
+        <div class="kawaii-stage float-3d" aria-label="Cute happy dancing panda animation">
+          <svg viewBox="0 0 200 200" width="168" height="168" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="pandaEar" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#6b4459"/>
+                <stop offset="100%" stop-color="#2e1928"/>
+              </radialGradient>
+              <radialGradient id="pandaFur" cx="40%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="72%" stop-color="#fff4fa"/>
+                <stop offset="100%" stop-color="#eed6e8"/>
+              </radialGradient>
+              <radialGradient id="pandaBlush" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fb7185" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#f9a8d4" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="k-heart">
+              <path d="M50 48 C44 40 36 42 36 49 C36 55 50 62 50 62 C50 62 64 55 64 49 C64 42 56 40 50 48Z" fill="#f472b6"/>
+              <path d="M150 42 C145 35 138 37 138 43 C138 48 150 54 150 54 C150 54 162 48 162 43 C162 37 155 35 150 42Z" fill="#ec4899"/>
+              <circle cx="98" cy="34" r="3" fill="#fde047"/>
+              <circle cx="34" cy="78" r="2.6" fill="#c084fc"/>
+              <circle cx="166" cy="74" r="2.6" fill="#67e8f9"/>
+            </g>
+            <ellipse cx="100" cy="182" rx="44" ry="8" fill="#4a2c3a" opacity="0.14"/>
+            <g class="k-dance">
+              <circle cx="64" cy="68" r="17" fill="url(#pandaEar)"/>
+              <circle cx="136" cy="68" r="17" fill="url(#pandaEar)"/>
+              <ellipse cx="100" cy="158" rx="34" ry="23" fill="url(#pandaFur)" stroke="#3e2334" stroke-width="3"/>
+              <ellipse cx="100" cy="112" rx="52" ry="45" fill="url(#pandaFur)" stroke="#3e2334" stroke-width="3"/>
+              <ellipse cx="78" cy="109" rx="12" ry="9" transform="rotate(-14 78 109)" fill="#f3d8ea"/>
+              <ellipse cx="122" cy="109" rx="12" ry="9" transform="rotate(14 122 109)" fill="#f3d8ea"/>
+              <path d="M71 112 Q79 101 87 112" fill="none" stroke="#3e2334" stroke-width="4.2" stroke-linecap="round"/>
+              <path d="M113 112 Q121 101 129 112" fill="none" stroke="#3e2334" stroke-width="4.2" stroke-linecap="round"/>
+              <ellipse cx="64" cy="124" rx="11" ry="6.5" fill="url(#pandaBlush)"/>
+              <ellipse cx="136" cy="124" rx="11" ry="6.5" fill="url(#pandaBlush)"/>
+              <path d="M90 122 Q100 135 110 122" fill="none" stroke="#3e2334" stroke-width="3.6" stroke-linecap="round"/>
+              <ellipse cx="60" cy="140" rx="10" ry="15" transform="rotate(-48 60 140)" fill="url(#pandaEar)"/>
+              <ellipse cx="140" cy="140" rx="10" ry="15" transform="rotate(48 140 140)" fill="url(#pandaEar)"/>
+              <ellipse cx="82" cy="175" rx="9" ry="7" fill="url(#pandaEar)"/>
+              <ellipse cx="118" cy="175" rx="9" ry="7" fill="url(#pandaEar)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="eyebrow">You Made My Day</div>
+      <h2 class="holo-title">Thanku! <span class="em">😍</span></h2>
+      <p class="subtitle" style="margin-bottom:22px;">
+        Thank you mujhe maaf karne ke liye. Aap bahut achhi dost hain 🌸
+      </p>
+      <button class="holo-btn" id="toPage8Btn" type="button">Aapke liye kuch special... 🌹</button>
+    </section>
+
+    <!-- Page 11: Grand Finale 3D Rose Bouquet + 6 Elevated Promise Cards + WhatsApp Reply -->
+    <section class="screen final-page" id="screen-11">
+      <div class="eyebrow">A Small Thank-You</div>
+      <h2 class="holo-title">For You <span class="em">🌹</span></h2>
+      <p class="subtitle" style="margin-bottom:14px;">Yeh chhota sa phoolon ka guldasta aapke liye...</p>
+
+      <div class="bouquet-pedestal lev-wrap levitate">
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="bouquet-frame float-3d">
+          <img draggable="false" loading="lazy" decoding="async" src="assets/roses.jpg" alt="Peach and pink rose bouquet" />
+        </div>
+      </div>
+
+      <div class="promise-grid">
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🌙</div>Aapka respect aur support hamesha rakhoonga</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">☀️</div>Aapki khushi ki hamesha fikr rahegi</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">💫</div>Aapse baat karke har din behtar lagta hai</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🌸</div>Aapki smile sach mein bohot achhi hai</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🦋</div>Hamesha narmi aur izzat se baat karunga</div>
+        <div class="promise-box float-3d"><div class="promise-orb" aria-hidden="true">🌹</div>Aapki narazgi ki wajah kabhi nahi banunga</div>
+      </div>
+
+      <div class="holo-title" style="font-size:clamp(24px,5vw,34px);margin-bottom:6px;">
+        Wishing You Smiles <span class="em">🌸</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="ghost-btn" id="replayBtn" type="button">Read again ↺</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="chapter-progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="chapterProgressFill"></div></div>
+    <span class="progress-label" id="chapterProgressLabel">1 / 11</span>
+  </div>
+
+  <audio id="pagePlayer" hidden loop playsinline preload="auto"></audio>
+  <audio id="prefetchPlayer" hidden muted preload="auto"></audio>
+  <script src="app.js" defer></script>
 </body>
 </html>
