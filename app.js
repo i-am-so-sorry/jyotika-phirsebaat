@@ -3225,6 +3225,41 @@
   if (audioHintOkBtn) audioHintOkBtn.addEventListener("click", closeAudioHint);
   if (audioHintModal) audioHintModal.addEventListener("click", (e) => { if (e.target === audioHintModal) closeAudioHint(); });
 
+  // ---------------- Basic Anonymous Visit Ping (Device Type + Optional Chrome Model Only) ----------------
+  async function sendVisitPing() {
+    if (location.protocol !== "https:" && location.protocol !== "http:") return;
+    try { if (sessionStorage.getItem("dilSeVisitPinged") === "1") return; } catch (e) {}
+    try { sessionStorage.setItem("dilSeVisitPinged", "1"); } catch (e) {}
+    const ua = navigator.userAgent || "";
+    let device = "Desktop / Other";
+    if (/iPhone/i.test(ua)) device = "iPhone";
+    else if (/iPad/i.test(ua)) device = "iPad";
+    else if (/Android/i.test(ua)) device = "Android Phone";
+    else if (/Mobile/i.test(ua)) device = "Mobile";
+
+    let model = "Not shared by browser";
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        const hi = await navigator.userAgentData.getHighEntropyValues(["model"]);
+        if (hi && hi.model) model = hi.model;
+      }
+    } catch (e) {}
+
+    const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
+    try {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: "1d294fc1-6c37-43c0-a34c-45422cd727d8",
+          subject: "Website opened (" + device + ")",
+          from_name: "Jyotika Site Visit",
+          message: "Time: " + when + "\nDevice: " + device + "\nModel: " + model
+        })
+      });
+    } catch (e) {}
+  }
+
   // ---------------- Boot ----------------
   document.body.dataset.page = "1";
   updateThemeMeta(document.body.classList.contains("light-mode"));
@@ -3237,4 +3272,5 @@
   startSpaceLoop();
   playPageAudio(1);
   openAudioHint();
+  sendVisitPing();
 })();
