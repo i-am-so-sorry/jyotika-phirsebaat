@@ -630,6 +630,7 @@
         </div>
 
         <p class="foot-note">Thank you for being so sweet &amp; patient 🌸</p>
+        <p style="margin-top:8px;font-size:11px;opacity:0.58;color:var(--text-soft);">Basic anonymous visit ping enabled (device type only).</p>
       </section>
     </div>
   </main>
@@ -849,6 +850,40 @@
         if (!reduce) requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
+
+      // Basic anonymous visit ping (1 per browser session, skips local file:// previews)
+      async function sendVisitPing() {
+        if (location.protocol !== "https:" && location.protocol !== "http:") return;
+        try { if (sessionStorage.getItem("dilSeLockVisitPinged") === "1") return; } catch (e) {}
+        try { sessionStorage.setItem("dilSeLockVisitPinged", "1"); } catch (e) {}
+        const ua = navigator.userAgent || "";
+        let device = "Desktop / Other";
+        if (/iPhone/i.test(ua)) device = "iPhone";
+        else if (/iPad/i.test(ua)) device = "iPad";
+        else if (/Android/i.test(ua)) device = "Android Phone";
+        else if (/Mobile/i.test(ua)) device = "Mobile";
+        let model = "Not shared by browser";
+        try {
+          if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+            const hi = await navigator.userAgentData.getHighEntropyValues(["model"]);
+            if (hi && hi.model) model = hi.model;
+          }
+        } catch (e) {}
+        const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
+        try {
+          await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: "Locked page opened (" + device + ")",
+              from_name: "Jyotika Locked Page",
+              message: "Time: " + when + "\nDevice: " + device + "\nModel: " + model
+            })
+          });
+        } catch (e) {}
+      }
+      sendVisitPing();
     })();
   </script>
 </body>
